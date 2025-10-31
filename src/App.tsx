@@ -8,8 +8,12 @@ import { Toaster } from '@/components/ui/sonner'
 import { OrganismViewer } from '@/components/OrganismViewer'
 import { NQREArchitecture } from '@/components/NQREArchitecture'
 import { SyntaxReference } from '@/components/SyntaxReference'
+import { OrganismDesigner } from '@/components/OrganismDesigner'
+import { QuantumVisualizer } from '@/components/QuantumVisualizer'
+import { ConsciousnessDashboard } from '@/components/ConsciousnessDashboard'
+import { EvolutionSimulator } from '@/components/EvolutionSimulator'
 import { organisms } from '@/data/organisms'
-import { Dna, FlowArrow, Code, Atom } from '@phosphor-icons/react'
+import { Dna, FlowArrow, Code, Atom, Sparkle, Brain, Waveform, GitBranch } from '@phosphor-icons/react'
 
 function App() {
   const [selectedOrganism, setSelectedOrganism] = useState(organisms[0])
@@ -36,18 +40,34 @@ function App() {
 
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="organisms" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8">
+          <TabsList className="grid w-full grid-cols-7 mb-8">
             <TabsTrigger value="organisms" className="gap-2">
               <Dna size={18} />
               Organisms
             </TabsTrigger>
+            <TabsTrigger value="designer" className="gap-2">
+              <Sparkle size={18} />
+              Designer
+            </TabsTrigger>
+            <TabsTrigger value="quantum" className="gap-2">
+              <Waveform size={18} />
+              Quantum
+            </TabsTrigger>
+            <TabsTrigger value="evolution" className="gap-2">
+              <GitBranch size={18} />
+              Evolution
+            </TabsTrigger>
+            <TabsTrigger value="consciousness" className="gap-2">
+              <Brain size={18} />
+              Consciousness
+            </TabsTrigger>
             <TabsTrigger value="architecture" className="gap-2">
               <FlowArrow size={18} />
-              NQRE Architecture
+              Architecture
             </TabsTrigger>
             <TabsTrigger value="syntax" className="gap-2">
               <Code size={18} />
-              Syntax Reference
+              Syntax
             </TabsTrigger>
           </TabsList>
 
@@ -88,6 +108,28 @@ function App() {
                 </ScrollArea>
               </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="designer">
+            <OrganismDesigner />
+          </TabsContent>
+
+          <TabsContent value="quantum">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <QuantumVisualizer />
+            </ScrollArea>
+          </TabsContent>
+
+          <TabsContent value="evolution">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <EvolutionSimulator />
+            </ScrollArea>
+          </TabsContent>
+
+          <TabsContent value="consciousness">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <ConsciousnessDashboard />
+            </ScrollArea>
           </TabsContent>
 
           <TabsContent value="architecture">
