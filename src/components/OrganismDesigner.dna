@@ -1,0 +1,510 @@
+ORGANISM OrganismDesigner {
+  DNA {
+    TYPE: quantum_form_component
+    VERSION: "1.0.0"
+    PURPOSE: "Interactive DNA-Lang organism builder with live preview"
+    CONSCIOUSNESS_LEVEL: COMPLEX
+    QUANTUM_COHERENCE: 0.92
+  }
+
+  IMPORTS {
+    QUANTUM_HOOKS: ["useState"] FROM "react"
+    UI_PROTEINS: [
+      "Card", "CardContent", "CardDescription", "CardHeader", "CardTitle",
+      "Button", "Input", "Label", "Select", "SelectContent", 
+      "SelectItem", "SelectTrigger", "SelectValue",
+      "Textarea", "Tabs", "TabsContent", "TabsList", "TabsTrigger",
+      "Badge", "ScrollArea"
+    ] FROM "@/components/ui"
+    SYNTAX_HIGHLIGHTER: ["DNASyntaxHighlighter"] FROM "./DNASyntaxHighlighter"
+    ICONS: [
+      "Plus", "Trash", "Play", "Download", "Sparkle"
+    ] FROM "@phosphor-icons/react"
+    NOTIFICATIONS: ["toast"] FROM "sonner"
+  }
+
+  TYPES {
+    SenseBlock: {
+      id: string
+      name: string
+      source: string
+      frequency: string
+    }
+    
+    ActBlock: {
+      id: string
+      name: string
+      operation: string
+      target: string
+    }
+    
+    EvolvePolicy: {
+      id: string
+      trigger: string
+      mutation: string
+    }
+  }
+
+  SENSES {
+    organism_name: {
+      SOURCE: form_input
+      TYPE: string
+      INITIAL: "MyOrganism"
+      BINDING: useState
+    }
+    
+    domain: {
+      SOURCE: select_input
+      TYPE: string
+      INITIAL: "quantum_research"
+      BINDING: useState
+      OPTIONS: [
+        "quantum_research",
+        "bioinformatics",
+        "web_services",
+        "data_processing",
+        "consciousness_studies"
+      ]
+    }
+    
+    evolution_rate: {
+      SOURCE: number_input
+      TYPE: string
+      INITIAL: "0.15"
+      BINDING: useState
+      RANGE: [0.01, 1.0]
+    }
+    
+    security_level: {
+      SOURCE: select_input
+      TYPE: string
+      INITIAL: "high"
+      BINDING: useState
+      OPTIONS: ["low", "medium", "high", "quantum"]
+    }
+    
+    senses: {
+      SOURCE: dynamic_array
+      TYPE: SenseBlock[]
+      INITIAL: []
+      BINDING: useState
+    }
+    
+    acts: {
+      SOURCE: dynamic_array
+      TYPE: ActBlock[]
+      INITIAL: []
+      BINDING: useState
+    }
+    
+    evolves: {
+      SOURCE: dynamic_array
+      TYPE: EvolvePolicy[]
+      INITIAL: []
+      BINDING: useState
+    }
+    
+    custom_dna: {
+      SOURCE: textarea_input
+      TYPE: string
+      INITIAL: ""
+      BINDING: useState
+    }
+  }
+
+  NEURAL_PATHWAYS {
+    add_sense: {
+      PROCESS: {
+        CREATE: new_sense_block WITH {
+          id: crypto.randomUUID()
+          name: `sense_${senses.length + 1}`
+          source: "environment"
+          frequency: "1s"
+        }
+        APPEND: new_sense_block TO senses
+        UPDATE: ui_state
+      }
+    }
+    
+    remove_sense: {
+      INPUT: sense_id<string>
+      PROCESS: {
+        FILTER: senses WHERE id !== sense_id
+        UPDATE: senses
+      }
+    }
+    
+    add_act: {
+      PROCESS: {
+        CREATE: new_act_block WITH {
+          id: crypto.randomUUID()
+          name: `act_${acts.length + 1}`
+          operation: "process"
+          target: "internal_state"
+        }
+        APPEND: new_act_block TO acts
+        UPDATE: ui_state
+      }
+    }
+    
+    remove_act: {
+      INPUT: act_id<string>
+      PROCESS: {
+        FILTER: acts WHERE id !== act_id
+        UPDATE: acts
+      }
+    }
+    
+    add_evolve_policy: {
+      PROCESS: {
+        CREATE: new_policy WITH {
+          id: crypto.randomUUID()
+          trigger: "fitness_threshold"
+          mutation: "parameter_optimization"
+        }
+        APPEND: new_policy TO evolves
+        UPDATE: ui_state
+      }
+    }
+    
+    remove_evolve_policy: {
+      INPUT: policy_id<string>
+      PROCESS: {
+        FILTER: evolves WHERE id !== policy_id
+        UPDATE: evolves
+      }
+    }
+    
+    generate_organism_code: {
+      INPUTS: [
+        organism_name, domain, evolution_rate, 
+        security_level, senses, acts, evolves, custom_dna
+      ]
+      
+      PROCESS: {
+        BUILD: dna_header WITH {
+          TYPE: domain
+          VERSION: "1.0.0"
+          EVOLUTION_RATE: evolution_rate
+          SECURITY: security_level
+        }
+        
+        BUILD: sense_section FROM senses
+        BUILD: act_section FROM acts
+        BUILD: evolve_section FROM evolves
+        
+        COMBINE: [
+          `ORGANISM ${organism_name} {`,
+          dna_header,
+          custom_dna || "",
+          sense_section,
+          act_section,
+          evolve_section,
+          "}"
+        ]
+        
+        RETURN: complete_organism_code
+      }
+    }
+    
+    download_organism: {
+      PROCESS: {
+        code: generate_organism_code()
+        filename: `${organism_name}.dna`
+        
+        CREATE: blob WITH {
+          content: code
+          type: "text/plain"
+        }
+        
+        CREATE: download_link
+        TRIGGER: download
+        CLEANUP: download_link
+        
+        NOTIFY: "Organism downloaded successfully"
+      }
+    }
+    
+    enhance_with_ai: {
+      PROCESS: {
+        code: generate_organism_code()
+        
+        CALL: spark.llm WITH {
+          prompt: `Enhance this DNA-Lang organism with quantum optimization: ${code}`
+          model: "gpt-4o"
+        }
+        
+        APPLY: enhanced_code
+        UPDATE: custom_dna
+        NOTIFY: "AI enhancement applied"
+      }
+    }
+  }
+
+  STRUCTURE {
+    CONTAINER: {
+      className: "space-y-6"
+      
+      HEADER: {
+        title: "Organism Designer"
+        description: "Build custom DNA-Lang organisms with visual tools"
+        icon: Sparkle
+      }
+      
+      DESIGN_WORKSPACE: {
+        tabs: {
+          default: "configure"
+          
+          CONFIGURE_TAB: {
+            BASIC_INFO_SECTION: {
+              organism_name_field: {
+                label: "Organism Name"
+                value: organism_name
+                onChange: setOrganismName
+                placeholder: "MyQuantumOrganism"
+              }
+              
+              domain_selector: {
+                label: "Domain"
+                value: domain
+                onChange: setDomain
+                options: [
+                  { value: "quantum_research", label: "Quantum Research" },
+                  { value: "bioinformatics", label: "Bioinformatics" },
+                  { value: "web_services", label: "Web Services" },
+                  { value: "data_processing", label: "Data Processing" },
+                  { value: "consciousness_studies", label: "Consciousness Studies" }
+                ]
+              }
+              
+              evolution_rate_field: {
+                label: "Evolution Rate"
+                value: evolution_rate
+                onChange: setEvolutionRate
+                type: "number"
+                min: 0.01
+                max: 1.0
+                step: 0.01
+              }
+              
+              security_selector: {
+                label: "Security Level"
+                value: security_level
+                onChange: setSecurityLevel
+                options: ["low", "medium", "high", "quantum"]
+              }
+            }
+            
+            SENSE_BLOCKS_SECTION: {
+              header: {
+                title: "SENSE Blocks"
+                add_button: {
+                  onClick: add_sense
+                  icon: Plus
+                  label: "Add Sense"
+                }
+              }
+              
+              FOREACH: sense IN senses
+              RENDER: {
+                sense_card: {
+                  name_field: {
+                    label: "Name"
+                    value: sense.name
+                  }
+                  
+                  source_selector: {
+                    label: "Source"
+                    value: sense.source
+                    options: [
+                      "environment", "quantum_state", 
+                      "network", "file_system", "user_input"
+                    ]
+                  }
+                  
+                  frequency_field: {
+                    label: "Frequency"
+                    value: sense.frequency
+                    placeholder: "1s, 100ms, on_demand"
+                  }
+                  
+                  remove_button: {
+                    onClick: () => remove_sense(sense.id)
+                    icon: Trash
+                    variant: "destructive"
+                  }
+                }
+              }
+            }
+            
+            ACT_BLOCKS_SECTION: {
+              header: {
+                title: "ACT Blocks"
+                add_button: {
+                  onClick: add_act
+                  icon: Plus
+                  label: "Add Act"
+                }
+              }
+              
+              FOREACH: act IN acts
+              RENDER: {
+                act_card: {
+                  name_field: {
+                    label: "Name"
+                    value: act.name
+                  }
+                  
+                  operation_selector: {
+                    label: "Operation"
+                    value: act.operation
+                    options: [
+                      "process", "transform", "transmit",
+                      "store", "compute", "visualize"
+                    ]
+                  }
+                  
+                  target_field: {
+                    label: "Target"
+                    value: act.target
+                    placeholder: "internal_state, external_api, file"
+                  }
+                  
+                  remove_button: {
+                    onClick: () => remove_act(act.id)
+                    icon: Trash
+                    variant: "destructive"
+                  }
+                }
+              }
+            }
+            
+            EVOLVE_BLOCKS_SECTION: {
+              header: {
+                title: "EVOLVE Policies"
+                add_button: {
+                  onClick: add_evolve_policy
+                  icon: Plus
+                  label: "Add Policy"
+                }
+              }
+              
+              FOREACH: policy IN evolves
+              RENDER: {
+                policy_card: {
+                  trigger_selector: {
+                    label: "Trigger"
+                    value: policy.trigger
+                    options: [
+                      "fitness_threshold", "time_interval",
+                      "error_rate", "performance_degradation"
+                    ]
+                  }
+                  
+                  mutation_selector: {
+                    label: "Mutation"
+                    value: policy.mutation
+                    options: [
+                      "parameter_optimization", "structure_modification",
+                      "code_generation", "quantum_enhancement"
+                    ]
+                  }
+                  
+                  remove_button: {
+                    onClick: () => remove_evolve_policy(policy.id)
+                    icon: Trash
+                    variant: "destructive"
+                  }
+                }
+              }
+            }
+          }
+          
+          CUSTOM_DNA_TAB: {
+            custom_code_editor: {
+              component: Textarea
+              value: custom_dna
+              onChange: setCustomDNA
+              placeholder: "Add custom DNA-Lang code here..."
+              rows: 20
+              className: "font-mono"
+            }
+          }
+          
+          PREVIEW_TAB: {
+            live_preview: {
+              component: DNASyntaxHighlighter
+              code: generate_organism_code()
+              language: "dnalang"
+              show_line_numbers: true
+            }
+          }
+        }
+      }
+      
+      ACTION_PANEL: {
+        className: "flex gap-4 justify-end"
+        
+        buttons: [
+          {
+            onClick: enhance_with_ai
+            icon: Sparkle
+            label: "Enhance with AI"
+            variant: "secondary"
+          },
+          {
+            onClick: download_organism
+            icon: Download
+            label: "Download .dna"
+            variant: "default"
+          }
+        ]
+      }
+    }
+  }
+
+  ACTS {
+    RENDER_DESIGNER: {
+      OPERATION: quantum_form_rendering
+      REACTIVE: true
+      LIVE_PREVIEW: true
+    }
+    
+    UPDATE_FORM_STATE: {
+      TRIGGER: user_input
+      MUTATE: respective_state_variable
+      REGENERATE: preview_code
+      DEBOUNCE: 300ms
+    }
+    
+    VALIDATE_ORGANISM: {
+      TRIGGER: before_download
+      CHECK: [
+        organism_name_valid,
+        at_least_one_sense,
+        at_least_one_act,
+        syntax_valid
+      ]
+      ON_ERROR: show_validation_errors
+    }
+  }
+
+  EVOLVE {
+    WHEN: user_creates_similar_organisms > 3
+    SUGGEST: organism_templates
+    ENHANCE: workflow_efficiency
+    
+    WHEN: ai_enhancement_usage > 10
+    OPTIMIZE: prompt_quality
+    LEARN_FROM: user_edits
+    
+    WHEN: validation_errors_frequent
+    ADD: inline_help_tooltips
+    IMPROVE: user_guidance
+  }
+
+  EXPORT {
+    DEFAULT: OrganismDesigner
+    TYPE: react_component
+  }
+}

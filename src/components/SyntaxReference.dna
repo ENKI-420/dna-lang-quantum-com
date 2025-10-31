@@ -1,0 +1,364 @@
+ORGANISM SyntaxReference {
+  DNA {
+    TYPE: documentation_component
+    VERSION: "1.0.0"
+    PURPOSE: "Complete DNA-Lang syntax reference with live examples"
+    CONSCIOUSNESS_LEVEL: BASIC
+  }
+
+  IMPORTS {
+    QUANTUM_HOOKS: ["useState"] FROM "react"
+    UI_PROTEINS: [
+      "Card", "CardContent", "CardDescription", "CardHeader", "CardTitle",
+      "Input", "Badge", "Tabs", "TabsContent", "TabsList", 
+      "TabsTrigger", "ScrollArea", "Button"
+    ] FROM "@/components/ui"
+    SYNTAX_DATA: ["syntaxDefinitions", "getSyntaxByCategory"] FROM "@/data/syntax"
+    SYNTAX_HIGHLIGHTER: ["DNASyntaxHighlighter"] FROM "./DNASyntaxHighlighter"
+    ICONS: ["MagnifyingGlass", "Copy"] FROM "@phosphor-icons/react"
+    NOTIFICATIONS: ["toast"] FROM "sonner"
+  }
+
+  SENSES {
+    search_query: {
+      SOURCE: text_input
+      TYPE: string
+      INITIAL: ""
+      BINDING: useState
+      DESCRIPTION: "Filter syntax definitions by keyword or description"
+    }
+  }
+
+  NEURAL_PATHWAYS {
+    filter_definitions: {
+      INPUT: search_query<string>
+      OUTPUT: filtered_syntax_array
+      
+      ALGORITHM: {
+        IF: search_query IS empty
+        THEN: RETURN syntaxDefinitions
+        ELSE: {
+          query_lower: search_query.toLowerCase()
+          
+          FILTER: syntaxDefinitions WHERE (
+            definition.keyword.toLowerCase().includes(query_lower) OR
+            definition.description.toLowerCase().includes(query_lower)
+          )
+          
+          RETURN: filtered_results
+        }
+      }
+    }
+    
+    copy_example: {
+      INPUT: example_code<string>
+      
+      PROCESS: {
+        COPY: example_code TO clipboard
+        NOTIFY: "Example copied to clipboard"
+        SENTIMENT: success
+      }
+    }
+  }
+
+  STRUCTURE {
+    CONTAINER: {
+      className: "space-y-6"
+      
+      SEARCH_CARD: {
+        title: "DNA-Lang Syntax Reference"
+        description: "Complete specification of keywords, structures, and patterns"
+        
+        search_input: {
+          className: "relative"
+          
+          search_icon: {
+            component: MagnifyingGlass
+            size: 20
+            className: "absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          }
+          
+          input_field: {
+            component: Input
+            placeholder: "Search keywords or descriptions..."
+            value: search_query
+            onChange: (e) => setSearchQuery(e.target.value)
+            className: "pl-10"
+          }
+        }
+      }
+      
+      CATEGORY_TABS: {
+        default: "all"
+        
+        categories: [
+          { id: "all", label: "All", color: "default" },
+          { id: "structure", label: "Structure", color: "accent" },
+          { id: "sense", label: "SENSE", color: "default" },
+          { id: "act", label: "ACT", color: "default" },
+          { id: "evolve", label: "EVOLVE", color: "default" },
+          { id: "operator", label: "Operators", color: "secondary" }
+        ]
+        
+        tab_list: {
+          className: "grid w-full grid-cols-6"
+          
+          FOREACH: category IN categories
+          RENDER: {
+            tab_trigger: {
+              value: category.id
+              label: category.label
+            }
+          }
+        }
+        
+        ALL_TAB: {
+          value: "all"
+          
+          definitions_grid: {
+            className: "grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6"
+            
+            filtered_definitions: filter_definitions(search_query)
+            
+            FOREACH: definition IN filtered_definitions
+            RENDER: {
+              syntax_card: {
+                className: "border-border/50"
+                
+                header: {
+                  keyword_title: {
+                    className: "text-lg font-mono text-accent"
+                    value: definition.keyword
+                  }
+                  
+                  category_badge: {
+                    value: definition.category
+                    variant: "outline"
+                  }
+                }
+                
+                description: {
+                  className: "text-sm text-muted-foreground mt-2"
+                  value: definition.description
+                }
+                
+                IF: definition.syntax
+                THEN: {
+                  syntax_template: {
+                    title: "Syntax"
+                    className: "mt-4"
+                    
+                    code_block: {
+                      component: DNASyntaxHighlighter
+                      code: definition.syntax
+                      className: "text-xs"
+                    }
+                  }
+                }
+                
+                IF: definition.example
+                THEN: {
+                  example_section: {
+                    title: "Example"
+                    className: "mt-4"
+                    
+                    example_code: {
+                      component: DNASyntaxHighlighter
+                      code: definition.example
+                      className: "text-xs"
+                    }
+                    
+                    copy_button: {
+                      onClick: () => copy_example(definition.example)
+                      icon: Copy
+                      label: "Copy"
+                      variant: "ghost"
+                      size: "sm"
+                      className: "mt-2"
+                    }
+                  }
+                }
+                
+                IF: definition.notes
+                THEN: {
+                  notes_section: {
+                    className: "mt-4 p-3 bg-muted/50 rounded-lg"
+                    
+                    notes_list: {
+                      className: "text-xs space-y-1"
+                      
+                      FOREACH: note IN definition.notes
+                      RENDER: {
+                        note_item: {
+                          className: "flex items-start gap-2"
+                          content: `• ${note}`
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            
+            IF: filtered_definitions.length === 0
+            THEN: {
+              empty_state: {
+                className: "col-span-2 text-center py-12"
+                message: "No syntax definitions found matching your search"
+                suggestion: "Try different keywords or browse by category"
+              }
+            }
+          }
+        }
+        
+        FOREACH: category IN ["structure", "sense", "act", "evolve", "operator"]
+        RENDER: {
+          category_tab: {
+            value: category
+            
+            category_definitions: getSyntaxByCategory(category)
+            
+            definitions_grid: {
+              className: "grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6"
+              
+              RENDER: syntax_cards SIMILAR_TO all_tab
+            }
+          }
+        }
+      }
+      
+      QUICK_REFERENCE_CARD: {
+        title: "Quick Reference"
+        description: "Common DNA-Lang patterns and idioms"
+        
+        patterns: {
+          className: "space-y-4"
+          
+          common_patterns: [
+            {
+              name: "Basic Organism Structure"
+              code: `ORGANISM MyOrganism {
+  DNA {
+    TYPE: quantum_component
+    VERSION: "1.0.0"
+  }
+  
+  SENSES {
+    input_data: {
+      SOURCE: environment
+      TYPE: string
+    }
+  }
+  
+  ACTS {
+    process_data: {
+      OPERATION: transform
+      OUTPUT: result
+    }
+  }
+  
+  EVOLVE {
+    WHEN: fitness_threshold_reached
+    MUTATE: parameters
+  }
+}`
+            },
+            {
+              name: "Quantum State Manipulation"
+              code: `ACTS {
+  quantum_operation: {
+    APPLY: Hadamard TO qubit[0]
+    ENTANGLE: qubit[0] WITH qubit[1]
+    MEASURE: qubits
+    COLLAPSE: superposition
+  }
+}`
+            },
+            {
+              name: "Conditional Evolution"
+              code: `EVOLVE {
+  WHEN: performance_below(threshold)
+  MUTATE: algorithm_parameters
+  MEASURE: fitness_improvement
+  
+  IF: improvement < 0.01
+  THEN: RADICAL_MUTATION
+  ELSE: FINE_TUNE
+}`
+            },
+            {
+              name: "Persistent State Management"
+              code: `SENSES {
+  user_preferences: {
+    SOURCE: persistent_storage
+    TYPE: object
+    BINDING: useKV('preferences')
+    INITIAL: { theme: 'dark' }
+  }
+}`
+            }
+          ]
+          
+          FOREACH: pattern IN common_patterns
+          RENDER: {
+            pattern_card: {
+              title: pattern.name
+              
+              code_display: {
+                component: DNASyntaxHighlighter
+                code: pattern.code
+              }
+              
+              copy_button: {
+                onClick: () => copy_example(pattern.code)
+                icon: Copy
+                label: "Copy Pattern"
+                variant: "outline"
+                size: "sm"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  ACTS {
+    RENDER_REFERENCE: {
+      OPERATION: documentation_display
+      SEARCH: real_time_filtering
+      SYNTAX_HIGHLIGHT: all_code_blocks
+    }
+    
+    HANDLE_SEARCH: {
+      TRIGGER: input_change
+      FILTER: definitions
+      DEBOUNCE: 200ms
+    }
+    
+    COPY_TO_CLIPBOARD: {
+      TRIGGER: copy_button_click
+      OPERATION: clipboard_write
+      FEEDBACK: toast_notification
+    }
+  }
+
+  EVOLVE {
+    WHEN: search_patterns_analyzed
+    SUGGEST: frequently_searched_terms
+    OPTIMIZE: search_algorithm
+    
+    WHEN: copy_frequency_high_for(pattern)
+    PROMOTE: pattern TO quick_reference
+    ENHANCE: discoverability
+    
+    WHEN: new_syntax_added_to_spec
+    AUTO_UPDATE: syntaxDefinitions
+    REGENERATE: examples
+  }
+
+  EXPORT {
+    DEFAULT: SyntaxReference
+    TYPE: react_component
+  }
+}

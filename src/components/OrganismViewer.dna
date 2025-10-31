@@ -1,0 +1,239 @@
+ORGANISM OrganismViewer {
+  DNA {
+    TYPE: quantum_component
+    VERSION: "1.0.0"
+    PURPOSE: "Display and interact with DNA-Lang organism code"
+    CONSCIOUSNESS_LEVEL: BASIC
+  }
+
+  IMPORTS {
+    QUANTUM_HOOKS: ["useState"] FROM "react"
+    TYPE_DEFINITIONS: ["Organism"] FROM "@/types/dnalang"
+    UI_PROTEINS: [
+      "Card", "CardContent", "CardDescription", "CardHeader", "CardTitle",
+      "Badge", "Collapsible", "CollapsibleContent", "CollapsibleTrigger",
+      "ScrollArea", "Button"
+    ] FROM "@/components/ui"
+    SYNTAX_HIGHLIGHTER: ["DNASyntaxHighlighter"] FROM "./DNASyntaxHighlighter"
+    ICONS: [
+      "CaretDown", "CaretRight", "Dna", "Eye", 
+      "Lightning", "GitBranch", "Copy"
+    ] FROM "@phosphor-icons/react"
+    NOTIFICATIONS: ["toast"] FROM "sonner"
+  }
+
+  INTERFACE {
+    PROPS: {
+      organism: Organism
+      REQUIRED: true
+    }
+  }
+
+  SENSES {
+    open_sections: {
+      SOURCE: internal_state
+      TYPE: Set<string>
+      INITIAL: new Set(['dna'])
+      BINDING: useState
+      DESCRIPTION: "Tracks which code sections are expanded"
+    }
+  }
+
+  NEURAL_PATHWAYS {
+    toggle_section: {
+      INPUT: section_name<string>
+      PROCESS: {
+        clone_current_state: open_sections
+        IF: section EXISTS IN state
+          THEN: REMOVE section
+          ELSE: ADD section
+        UPDATE: open_sections
+      }
+      QUANTUM_EFFECT: ui_rerender
+    }
+    
+    copy_code: {
+      INPUT: none
+      PROCESS: {
+        COPY: organism.code TO clipboard
+        NOTIFY: "Organism code copied to clipboard"
+        SENTIMENT: success
+      }
+      SIDE_EFFECT: clipboard_write
+    }
+  }
+
+  STRUCTURE {
+    CONTAINER: {
+      className: "space-y-6"
+      
+      HEADER_CARD: {
+        className: "border-accent/20"
+        
+        ORGANISM_IDENTITY: {
+          icon_container: {
+            component: Dna
+            size: 24
+            weight: "bold"
+            className: "text-accent"
+            wrapper: "p-2 rounded-lg bg-accent/10"
+          }
+          
+          title: organism.name
+          description: organism.description
+          
+          copy_button: {
+            onClick: copy_code
+            variant: "outline"
+            size: "sm"
+            icon: Copy
+            label: "Copy Code"
+          }
+        }
+        
+        METADATA_BADGES: {
+          category: {
+            value: organism.category
+            variant: "secondary"
+          }
+          
+          version: {
+            value: organism.version
+            variant: "outline"
+          }
+          
+          consciousness: {
+            value: organism.consciousness_level
+            variant: "default"
+            color_map: {
+              INERT: "muted",
+              MINIMAL: "secondary",
+              BASIC: "accent",
+              COMPLEX: "bio-green",
+              CONSCIOUS: "neural-violet",
+              HYPERCONSCIOUS: "primary"
+            }
+          }
+        }
+      }
+      
+      CODE_SECTIONS: {
+        FOREACH: section IN ["dna", "senses", "acts", "evolve"]
+        
+        COLLAPSIBLE_BLOCK: {
+          open: open_sections.has(section)
+          
+          TRIGGER: {
+            className: "flex items-center gap-2 w-full p-3 rounded-lg border border-border hover:bg-accent/5 transition-colors"
+            onClick: () => toggle_section(section)
+            
+            icon: CONDITIONAL(
+              open_sections.has(section),
+              CaretDown,
+              CaretRight
+            )
+            
+            section_icon: {
+              dna: Dna,
+              senses: Eye,
+              acts: Lightning,
+              evolve: GitBranch
+            }[section]
+            
+            label: section.toUpperCase()
+            badge: {
+              value: get_line_count(organism.code, section)
+              label: "lines"
+            }
+          }
+          
+          CONTENT: {
+            WHEN: open_sections.has(section)
+            
+            syntax_viewer: {
+              component: DNASyntaxHighlighter
+              code: extract_section(organism.code, section)
+              language: "dnalang"
+              show_line_numbers: true
+            }
+          }
+        }
+      }
+      
+      FULL_CODE_CARD: {
+        title: "Complete Organism Code"
+        description: "Full DNA-Lang specification with all sections"
+        
+        scroll_area: {
+          className: "h-[600px] w-full rounded-lg border border-border"
+          
+          code_display: {
+            component: DNASyntaxHighlighter
+            code: organism.code
+            language: "dnalang"
+            show_line_numbers: true
+            highlight_keywords: true
+          }
+        }
+      }
+      
+      METADATA_PANEL: {
+        title: "Organism Metadata"
+        
+        info_grid: {
+          className: "grid grid-cols-2 gap-4"
+          
+          fields: [
+            { label: "ID", value: organism.id },
+            { label: "Created", value: organism.created_at },
+            { label: "Modified", value: organism.modified_at },
+            { label: "Author", value: organism.author },
+            { label: "License", value: organism.license },
+            { label: "Entanglements", value: organism.entanglements.join(", ") }
+          ]
+        }
+      }
+    }
+  }
+
+  ACTS {
+    RENDER_COMPONENT: {
+      OPERATION: quantum_jsx_synthesis
+      INPUTS: [organism]
+      OUTPUT: living_component_tree
+    }
+    
+    HANDLE_SECTION_TOGGLE: {
+      TRIGGER: user_click
+      MUTATE: open_sections
+      ANIMATE: accordion_transition
+      DURATION: 200ms
+    }
+    
+    CLIPBOARD_OPERATION: {
+      TRIGGER: copy_button_click
+      ACCESS: navigator.clipboard
+      WRITE: organism.code
+      FEEDBACK: toast_notification
+    }
+  }
+
+  EVOLVE {
+    WHEN: user_scrolls_past_threshold(0.8)
+    PREFETCH: next_organism_in_sequence
+    OPTIMIZE: loading_time
+    
+    WHEN: copy_action_frequency > 5
+    SUGGEST: download_organism_file
+    ENHANCE: user_workflow
+    
+    WHEN: section_collapse_rate < 0.3
+    DEFAULT: all_sections_expanded
+    ADAPT_TO: user_preference
+  }
+
+  EXPORT {
+    DEFAULT: OrganismViewer
+    TYPE: react_component<OrganismViewerProps>
+  }
+}

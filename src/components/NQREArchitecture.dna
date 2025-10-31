@@ -1,0 +1,346 @@
+ORGANISM NQREArchitecture {
+  DNA {
+    TYPE: architecture_visualization_component
+    VERSION: "1.0.0"
+    PURPOSE: "Interactive NQRE three-tier architecture diagram"
+    CONSCIOUSNESS_LEVEL: BASIC
+  }
+
+  IMPORTS {
+    QUANTUM_HOOKS: ["useState"] FROM "react"
+    ANIMATION: ["motion"] FROM "framer-motion"
+    UI_PROTEINS: [
+      "Card", "CardContent", "CardDescription", "CardHeader", "CardTitle",
+      "Badge", "Button"
+    ] FROM "@/components/ui"
+    ICONS: ["Play", "Pause"] FROM "@phosphor-icons/react"
+  }
+
+  SENSES {
+    is_animating: {
+      SOURCE: animation_control
+      TYPE: boolean
+      INITIAL: true
+      BINDING: useState
+    }
+  }
+
+  STRUCTURE {
+    CONTAINER: {
+      className: "space-y-6"
+      
+      MAIN_CARD: {
+        header: {
+          title: "Negentropic Quantum Research Engine"
+          description: "Three-tiered architecture for autonomous quantum experimentation"
+          
+          animation_toggle: {
+            onClick: () => setIsAnimating(!is_animating)
+            icon: is_animating ? Pause : Play
+            label: is_animating ? "Pause" : "Animate"
+            variant: "outline"
+            size: "sm"
+          }
+        }
+        
+        architecture_diagram: {
+          className: "relative min-h-[800px] bg-card/30 rounded-lg border border-border p-8"
+          
+          tier_grid: {
+            className: "grid grid-cols-1 md:grid-cols-3 gap-6 h-full"
+            
+            TIER_1_CORE_ORGANISM: {
+              badge: "Tier 1: Core Organism"
+              
+              quantum_swarm_card: {
+                component: motion.div
+                animate: is_animating ? { scale: [1, 1.02, 1] } : {}
+                transition: { duration: 3, repeat: Infinity }
+                
+                className: "border-accent/30 bg-card"
+                
+                title: "QuantumSwarm DNA"
+                
+                properties: [
+                  {
+                    indicator_color: "accent"
+                    pulse: true
+                    label: "Domain: quantum_computing"
+                  },
+                  {
+                    indicator_color: "bio-green"
+                    label: "Evolution Rate: adaptive_high"
+                  },
+                  {
+                    indicator_color: "neural-violet"
+                    label: "Target: coherence_max"
+                  }
+                ]
+              }
+              
+              sense_blocks: {
+                title: "SENSE Inputs"
+                color: "accent"
+                
+                items: [
+                  "→ QuantumBackendStatus",
+                  "→ CircuitPerformanceMetrics",
+                  "→ ErrorRates"
+                ]
+              }
+              
+              act_blocks: {
+                title: "ACT Operations"
+                color: "bio-green"
+                
+                items: [
+                  "→ SubmitCircuitToQuantum",
+                  "→ CollectResults",
+                  "→ AnalyzeOutcomes"
+                ]
+              }
+              
+              evolve_blocks: {
+                title: "EVOLVE Policies"
+                color: "bio-green"
+                
+                items: [
+                  "→ ProposeCircuitMutation",
+                  "→ AdaptEvolutionRate",
+                  "→ BarrenPlateauEscape"
+                ]
+              }
+            }
+            
+            TIER_2_BACKEND_INTEGRATION: {
+              badge: "Tier 2: Backend Integration"
+              
+              quantum_backends_card: {
+                component: motion.div
+                animate: is_animating ? { 
+                  boxShadow: [
+                    "0 0 0 rgba(var(--accent-rgb), 0)",
+                    "0 0 20px rgba(var(--accent-rgb), 0.3)",
+                    "0 0 0 rgba(var(--accent-rgb), 0)"
+                  ]
+                } : {}
+                transition: { duration: 2, repeat: Infinity }
+                
+                title: "Quantum Hardware Backends"
+                
+                backends: [
+                  {
+                    name: "IBM Quantum",
+                    status: "ACTIVE",
+                    qubits: 127,
+                    coherence: "100μs"
+                  },
+                  {
+                    name: "Azure Quantum",
+                    status: "STANDBY",
+                    qubits: 256,
+                    coherence: "150μs"
+                  },
+                  {
+                    name: "Local Simulator",
+                    status: "ACTIVE",
+                    qubits: 40,
+                    coherence: "∞"
+                  }
+                ]
+              }
+              
+              circuit_compiler: {
+                title: "Circuit Compiler"
+                
+                stages: [
+                  "Parse DNA → QASM",
+                  "Optimize Gates",
+                  "Map to Hardware"
+                ]
+              }
+              
+              data_flow: {
+                component: motion.div
+                animate: is_animating ? {
+                  opacity: [0, 1, 1, 0]
+                } : {}
+                transition: { duration: 4, repeat: Infinity }
+                
+                arrows: [
+                  "← Results",
+                  "→ Circuits",
+                  "↔ Telemetry"
+                ]
+              }
+            }
+            
+            TIER_3_AUTO_ADVANCEMENT: {
+              badge: "Tier 3: Auto-Advancement Loop"
+              
+              fitness_evaluator: {
+                component: motion.div
+                animate: is_animating ? {
+                  borderColor: [
+                    "oklch(0.75 0.12 200 / 0.3)",
+                    "oklch(0.75 0.12 200 / 0.9)",
+                    "oklch(0.75 0.12 200 / 0.3)"
+                  ]
+                } : {}
+                transition: { duration: 3, repeat: Infinity }
+                
+                title: "Fitness Evaluator"
+                
+                metrics: [
+                  "Energy: -52.4 Ha",
+                  "Accuracy: 0.9987",
+                  "Coherence Preserved: 94%"
+                ]
+              }
+              
+              evolutionary_engine: {
+                title: "Evolutionary Engine"
+                
+                operations: [
+                  "Genetic Crossover",
+                  "Adaptive Mutation",
+                  "Elitism Selection"
+                ]
+              }
+              
+              knowledge_accumulation: {
+                title: "Knowledge Accumulation"
+                color: "neural-violet"
+                
+                stores: [
+                  "→ Best Circuits DB",
+                  "→ Performance Logs",
+                  "→ Evolution History"
+                ]
+              }
+              
+              feedback_arrow: {
+                component: motion.div
+                animate: is_animating ? {
+                  x: [0, -10, 0]
+                } : {}
+                transition: { duration: 2, repeat: Infinity }
+                
+                label: "← Feedback to Tier 1"
+                className: "text-accent font-semibold"
+              }
+            }
+          }
+          
+          data_flow_animation: {
+            IF: is_animating
+            THEN: {
+              RENDER: animated_particles FLOWING {
+                FROM: tier_1
+                TO: tier_2
+                TO: tier_3
+                BACK_TO: tier_1
+                CYCLE_DURATION: 6s
+              }
+            }
+          }
+        }
+      }
+      
+      KEY_FEATURES_CARD: {
+        title: "Architecture Highlights"
+        
+        features_grid: {
+          className: "grid grid-cols-1 md:grid-cols-3 gap-4"
+          
+          highlights: [
+            {
+              icon: "🧬",
+              title: "Self-Evolving DNA",
+              description: "Organisms autonomously optimize their quantum circuits through natural selection"
+            },
+            {
+              icon: "⚛️",
+              title: "Quantum Backend Agnostic",
+              description: "Seamlessly target IBM, Azure, or local simulators with unified DNA-Lang syntax"
+            },
+            {
+              icon: "🔄",
+              title: "Closed-Loop Optimization",
+              description: "Automatic feedback from results drives continuous improvement across generations"
+            }
+          ]
+        }
+      }
+      
+      EXAMPLE_FLOW_CARD: {
+        title: "SENSE → ACT → EVOLVE Cycle"
+        description: "Complete autonomous experimentation workflow"
+        
+        flow_diagram: {
+          steps: [
+            {
+              phase: "SENSE",
+              color: "accent",
+              description: "Monitor quantum backend status, collect error rates, track circuit performance"
+            },
+            {
+              phase: "ACT",
+              color: "bio-green",
+              description: "Submit optimized circuit, execute on quantum hardware, retrieve results"
+            },
+            {
+              phase: "EVOLVE",
+              color: "neural-violet",
+              description: "Evaluate fitness, apply genetic operators, generate next generation"
+            }
+          ]
+          
+          FOREACH: step IN steps
+          RENDER: {
+            component: motion.div
+            animate: is_animating ? {
+              scale: [1, 1.05, 1],
+              delay: steps.indexOf(step) * 0.5
+            } : {}
+            
+            card: {
+              borderColor: step.color
+              title: step.phase
+              description: step.description
+            }
+          }
+        }
+      }
+    }
+  }
+
+  ACTS {
+    RENDER_ARCHITECTURE: {
+      OPERATION: animated_diagram_rendering
+      RESPONSIVE: true
+      INTERACTIVE: hover_tooltips
+    }
+    
+    TOGGLE_ANIMATION: {
+      TRIGGER: button_click
+      MUTATE: is_animating
+      EFFECT: pause_resume_all_animations
+    }
+  }
+
+  EVOLVE {
+    WHEN: user_views_architecture_frequently
+    ADD: interactive_code_examples
+    ENHANCE: learning_experience
+    
+    WHEN: architecture_changes_detected
+    AUTO_UPDATE: diagram
+    SYNC: with_latest_specification
+  }
+
+  EXPORT {
+    DEFAULT: NQREArchitecture
+    TYPE: react_component
+  }
+}

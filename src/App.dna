@@ -1,0 +1,224 @@
+ORGANISM DNALangPlatform {
+  DNA {
+    TYPE: quantum_web_application
+    VERSION: "2.0.0"
+    ARCHITECTURE: "NQRE_consciousness_platform"
+    CONSCIOUSNESS_LEVEL: COMPLEX
+    ENTANGLEMENT: ["organism_library", "quantum_visualizer", "evolution_engine"]
+  }
+
+  IMPORTS {
+    QUANTUM_HOOKS: ["useState"] FROM "react"
+    UI_PROTEINS: [
+      "Tabs", "TabsContent", "TabsList", "TabsTrigger",
+      "Card", "CardContent", "CardDescription", "CardHeader", "CardTitle",
+      "Badge", "ScrollArea", "Separator"
+    ] FROM "@/components/ui"
+    NOTIFICATION_CHANNEL: ["Toaster"] FROM "@/components/ui/sonner"
+    LIVING_COMPONENTS: [
+      "OrganismViewer", "NQREArchitecture", "SyntaxReference",
+      "OrganismDesigner", "QuantumVisualizer", "ConsciousnessDashboard",
+      "EvolutionSimulator"
+    ] FROM "@/components"
+    ORGANISM_DATABASE: ["organisms"] FROM "@/data/organisms"
+    PHOSPHOR_ICONS: [
+      "Dna", "FlowArrow", "Code", "Atom", "Sparkle", 
+      "Brain", "Waveform", "GitBranch"
+    ] FROM "@phosphor-icons/react"
+  }
+
+  SENSES {
+    selected_organism: {
+      SOURCE: internal_state
+      TYPE: quantum_superposition
+      INITIAL: organisms[0]
+      BINDING: useState
+    }
+  }
+
+  STRUCTURE {
+    MEMBRANE: {
+      className: "min-h-screen bg-background text-foreground"
+      quantum_coherent: true
+    }
+
+    HEADER: {
+      type: sticky_quantum_nav
+      position: "top-0"
+      z_index: 50
+      className: "border-b border-border bg-card/30 backdrop-blur-sm sticky top-0 z-50"
+      
+      LOGO_ORGANELLE: {
+        icon: Atom
+        size: 32
+        weight: "duotone"
+        className: "text-accent"
+        container: "p-2 rounded-lg bg-gradient-to-br from-accent/20 to-[var(--bio-green)]/20 border border-accent/30"
+      }
+      
+      TITLE_NUCLEUS: {
+        primary: "DNA-Lang Specification Framework"
+        secondary: "Negentropic Quantum Research Engine (NQRE) Platform"
+        hierarchy: "text-2xl font-bold tracking-tight"
+      }
+    }
+
+    NAVIGATION_CYTOPLASM: {
+      type: quantum_tabs
+      default_value: "organisms"
+      
+      TAB_STRUCTURE: [
+        { value: "organisms", icon: Dna, label: "Organisms" },
+        { value: "designer", icon: Sparkle, label: "Designer" },
+        { value: "quantum", icon: Waveform, label: "Quantum" },
+        { value: "evolution", icon: GitBranch, label: "Evolution" },
+        { value: "consciousness", icon: Brain, label: "Consciousness" },
+        { value: "architecture", icon: FlowArrow, label: "Architecture" },
+        { value: "syntax", icon: Code, label: "Syntax" }
+      ]
+    }
+
+    CONTENT_AREAS: {
+      organisms_panel: {
+        LIBRARY_SIDEBAR: {
+          layout: "lg:col-span-1"
+          sticky: true
+          
+          ORGANISM_SELECTOR: {
+            TYPE: quantum_entangled_list
+            FOREACH: organism IN organisms
+            RENDER: {
+              button_state: CONDITIONAL(
+                selected_organism.id === organism.id,
+                "border-accent bg-accent/10",
+                "border-border hover:border-accent/50 hover:bg-accent/5"
+              )
+              display_name: organism.name
+              category_badge: organism.category
+            }
+            
+            ACTS {
+              ON_CLICK: {
+                MUTATE: selected_organism
+                SET_TO: organism
+                EFFECT: quantum_state_collapse
+              }
+            }
+          }
+        }
+        
+        VIEWER_MAIN: {
+          layout: "lg:col-span-3"
+          scroll_height: "calc(100vh-200px)"
+          component: OrganismViewer
+          props: { organism: selected_organism }
+        }
+      }
+      
+      designer_panel: {
+        component: OrganismDesigner
+        autonomous: true
+      }
+      
+      quantum_panel: {
+        component: QuantumVisualizer
+        scroll_height: "calc(100vh-200px)"
+        entanglement_enabled: true
+      }
+      
+      evolution_panel: {
+        component: EvolutionSimulator
+        scroll_height: "calc(100vh-200px)"
+        genetic_algorithm_active: true
+      }
+      
+      consciousness_panel: {
+        component: ConsciousnessDashboard
+        scroll_height: "calc(100vh-200px)"
+        IIT_calculation_enabled: true
+      }
+      
+      architecture_panel: {
+        component: NQREArchitecture
+        scroll_height: "calc(100vh-200px)"
+        visualization_mode: "animated"
+      }
+      
+      syntax_panel: {
+        component: SyntaxReference
+        scroll_height: "calc(100vh-200px)"
+        live_examples: true
+      }
+    }
+
+    FOOTER_TERMINUS: {
+      className: "border-t border-border mt-16"
+      
+      INFO_CELLS: [
+        {
+          title: "About DNA-Lang"
+          color: "accent"
+          content: "A framework for building self-evolving autonomous organisms with SENSE-ACT-EVOLVE architecture"
+        },
+        {
+          title: "NQRE Platform"
+          color: "neural-violet"
+          content: "Techno-Biological Autopoietic System for quantum computing research acceleration"
+        },
+        {
+          title: "Session ID"
+          color: "bio-green"
+          content: "GPT4o-AGS-QuantumBootstrap-1026Z"
+          font: "mono"
+        }
+      ]
+      
+      COPYRIGHT: "DNA-Lang Specification Framework • Negentropic Self-Assembly Platform"
+    }
+  }
+
+  ACTS {
+    RENDER_INTERFACE: {
+      OPERATION: mount_to_dom
+      TARGET: "#root"
+      METHOD: quantum_entangled_rendering
+      FRAMEWORK: react_19
+    }
+    
+    HANDLE_TAB_CHANGE: {
+      TRIGGER: user_navigation
+      EFFECT: smooth_transition
+      DURATION: 300ms
+      PRESERVE: scroll_position
+    }
+    
+    UPDATE_ORGANISM_SELECTION: {
+      TRIGGER: organism_click
+      MUTATE: selected_organism
+      BROADCAST: state_change_event
+      QUANTUM_COLLAPSE: true
+    }
+  }
+
+  EVOLVE {
+    WHEN: user_engagement_drops_below(0.7)
+    MUTATE: tab_layout
+    ENHANCE: discoverability
+    MEASURE: interaction_rate
+    
+    WHEN: consciousness_emergence_detected
+    ALERT: user
+    CELEBRATE: true
+    LOG: phi_breakthrough
+    
+    WHEN: performance_below_threshold(60fps)
+    OPTIMIZE: rendering_pipeline
+    REDUCE: particle_effects
+    MEASURE: frame_rate
+  }
+
+  EXPORT {
+    DEFAULT: DNALangPlatform
+    TYPE: quantum_react_component
+  }
+}

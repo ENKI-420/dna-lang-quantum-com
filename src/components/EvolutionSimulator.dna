@@ -1,0 +1,639 @@
+ORGANISM EvolutionSimulator {
+  DNA {
+    TYPE: genetic_algorithm_component
+    VERSION: "1.0.0"
+    PURPOSE: "Darwinian evolution simulator with fitness landscapes"
+    CONSCIOUSNESS_LEVEL: COMPLEX
+    EVOLUTIONARY: true
+  }
+
+  IMPORTS {
+    QUANTUM_HOOKS: ["useEffect", "useState"] FROM "react"
+    PERSISTENCE: ["useKV"] FROM "@github/spark/hooks"
+    UI_PROTEINS: [
+      "Card", "CardContent", "CardDescription", "CardHeader", "CardTitle",
+      "Button", "Badge", "Progress", "Slider", "Switch", "Label", "ScrollArea"
+    ] FROM "@/components/ui"
+    ICONS: [
+      "GitBranch", "Play", "Pause", "SkipForward", 
+      "ArrowsClockwise", "TrendUp"
+    ] FROM "@phosphor-icons/react"
+    NOTIFICATIONS: ["toast"] FROM "sonner"
+  }
+
+  TYPES {
+    Generation: {
+      number: number
+      fitness: number
+      phi: number
+      mutations: number
+      timestamp: number
+    }
+    
+    Organism: {
+      id: string
+      generation: number
+      fitness: number
+      dna: string
+      alive: boolean
+    }
+  }
+
+  SENSES {
+    running: {
+      SOURCE: simulation_control
+      TYPE: boolean
+      INITIAL: false
+      BINDING: useState
+    }
+    
+    speed: {
+      SOURCE: slider_input
+      TYPE: number[]
+      INITIAL: [1]
+      BINDING: useState
+      RANGE: [0.1, 10]
+    }
+    
+    population_size: {
+      SOURCE: slider_input
+      TYPE: number[]
+      INITIAL: [50]
+      BINDING: useState
+      RANGE: [10, 200]
+    }
+    
+    mutation_rate: {
+      SOURCE: slider_input
+      TYPE: number[]
+      INITIAL: [0.15]
+      BINDING: useState
+      RANGE: [0.01, 0.5]
+    }
+    
+    selection_pressure: {
+      SOURCE: slider_input
+      TYPE: number[]
+      INITIAL: [0.5]
+      BINDING: useState
+      RANGE: [0.1, 1.0]
+    }
+    
+    elitism: {
+      SOURCE: switch_input
+      TYPE: boolean
+      INITIAL: true
+      BINDING: useState
+      DESCRIPTION: "Preserve top organisms between generations"
+    }
+    
+    current_generation: {
+      SOURCE: evolution_counter
+      TYPE: number
+      INITIAL: 0
+      BINDING: useState
+    }
+    
+    generations: {
+      SOURCE: persistent_storage
+      TYPE: Generation[]
+      INITIAL: []
+      BINDING: useKV<Generation[]>('evolution-generations')
+      DESCRIPTION: "Historical generation statistics"
+    }
+    
+    population: {
+      SOURCE: organism_array
+      TYPE: Organism[]
+      INITIAL: []
+      BINDING: useState
+    }
+    
+    best_fitness: {
+      SOURCE: population_metric
+      TYPE: number
+      INITIAL: 0
+      BINDING: useState
+    }
+    
+    average_fitness: {
+      SOURCE: population_metric
+      TYPE: number
+      INITIAL: 0
+      BINDING: useState
+    }
+  }
+
+  NEURAL_PATHWAYS {
+    initialize_population: {
+      PROCESS: {
+        new_population: []
+        
+        LOOP: i FROM 0 TO population_size[0]
+        CREATE: organism WITH {
+          id: `org-${i}`
+          generation: 0
+          fitness: random()
+          dna: generate_random_dna()
+          alive: true
+        }
+        APPEND: organism TO new_population
+        
+        SET: population TO new_population
+        SET: current_generation TO 0
+        SET: generations TO []
+        
+        NOTIFY: `Initialized population of ${population_size[0]} organisms`
+      }
+    }
+    
+    generate_random_dna: {
+      OUTPUT: string
+      
+      ALGORITHM: {
+        bases: ['A', 'T', 'C', 'G']
+        length: 20
+        
+        sequence: []
+        LOOP: i FROM 0 TO length
+        APPEND: RANDOM_CHOICE(bases) TO sequence
+        
+        RETURN: sequence.join('')
+      }
+    }
+    
+    evaluate_fitness: {
+      INPUT: organism<Organism>
+      OUTPUT: number
+      
+      ALGORITHM: {
+        gc_content: COUNT(organism.dna, ['G', 'C']) / organism.dna.length
+        coherence_bonus: random() * 0.3
+        
+        base_fitness: gc_content + coherence_bonus
+        
+        IF: organism.dna.includes('GATTACA')
+        THEN: base_fitness += 0.5
+        
+        RETURN: CLAMP(0, 1, base_fitness)
+      }
+    }
+    
+    evolve_generation: {
+      PROCESS: {
+        IF: population.length === 0
+        THEN: {
+          NOTIFY_ERROR: "Initialize population first"
+          RETURN
+        }
+        
+        evaluated_population: population.map(org => ({
+          ...org,
+          fitness: evaluate_fitness(org)
+        }))
+        
+        sorted_population: SORT(evaluated_population, BY fitness, DESC)
+        
+        CALCULATE: {
+          best: sorted_population[0].fitness
+          average: MEAN(sorted_population.map(o => o.fitness))
+          phi_estimate: average * 5
+        }
+        
+        SET: best_fitness TO best
+        SET: average_fitness TO average
+        
+        elite_count: elitism ? CEILING(population_size[0] * 0.1) : 0
+        elite_organisms: sorted_population.slice(0, elite_count)
+        
+        new_generation: [...elite_organisms]
+        mutation_count: 0
+        
+        WHILE: new_generation.length < population_size[0]
+        DO: {
+          parent1: tournament_select(sorted_population, selection_pressure[0])
+          parent2: tournament_select(sorted_population, selection_pressure[0])
+          
+          child_dna: crossover(parent1.dna, parent2.dna)
+          
+          IF: random() < mutation_rate[0]
+          THEN: {
+            child_dna = mutate(child_dna)
+            INCREMENT: mutation_count
+          }
+          
+          child: {
+            id: crypto.randomUUID()
+            generation: current_generation + 1
+            fitness: 0
+            dna: child_dna
+            alive: true
+          }
+          
+          APPEND: child TO new_generation
+        }
+        
+        SET: population TO new_generation
+        INCREMENT: current_generation
+        
+        generation_record: {
+          number: current_generation
+          fitness: best
+          phi: phi_estimate
+          mutations: mutation_count
+          timestamp: now()
+        }
+        
+        APPEND: generation_record TO generations
+        KEEP: last_100_generations
+        
+        IF: best >= 0.95
+        THEN: {
+          NOTIFY_SUCCESS: `Convergence achieved! Generation ${current_generation}, Fitness ${best.toFixed(3)}`
+        }
+      }
+    }
+    
+    tournament_select: {
+      INPUT: population<Organism[]>, pressure<number>
+      OUTPUT: Organism
+      
+      ALGORITHM: {
+        tournament_size: MAX(2, CEILING(population.length * pressure))
+        
+        tournament: RANDOM_SAMPLE(population, tournament_size)
+        winner: MAX(tournament, BY fitness)
+        
+        RETURN: winner
+      }
+    }
+    
+    crossover: {
+      INPUT: dna1<string>, dna2<string>
+      OUTPUT: string
+      
+      ALGORITHM: {
+        crossover_point: RANDOM_INT(1, dna1.length - 1)
+        
+        child_dna: dna1.slice(0, crossover_point) + dna2.slice(crossover_point)
+        
+        RETURN: child_dna
+      }
+    }
+    
+    mutate: {
+      INPUT: dna<string>
+      OUTPUT: string
+      
+      ALGORITHM: {
+        bases: ['A', 'T', 'C', 'G']
+        mutation_position: RANDOM_INT(0, dna.length - 1)
+        
+        dna_array: dna.split('')
+        dna_array[mutation_position] = RANDOM_CHOICE(bases)
+        
+        RETURN: dna_array.join('')
+      }
+    }
+    
+    run_continuous_evolution: {
+      TRIGGER: running === true
+      FREQUENCY: 1000ms / speed[0]
+      
+      PROCESS: {
+        evolve_generation()
+        
+        IF: current_generation >= 1000
+        THEN: {
+          SET: running TO false
+          NOTIFY: "Maximum generations reached"
+        }
+        
+        IF: best_fitness >= 0.99
+        THEN: {
+          SET: running TO false
+          NOTIFY: "Optimal fitness achieved!"
+        }
+      }
+    }
+    
+    step_single_generation: {
+      PROCESS: {
+        evolve_generation()
+        NOTIFY: `Stepped to generation ${current_generation}`
+      }
+    }
+    
+    toggle_simulation: {
+      PROCESS: {
+        FLIP: running
+        LOG: running ? "Evolution started" : "Evolution paused"
+      }
+    }
+    
+    reset_simulation: {
+      PROCESS: {
+        SET: running TO false
+        SET: population TO []
+        SET: current_generation TO 0
+        SET: generations TO []
+        SET: best_fitness TO 0
+        SET: average_fitness TO 0
+        
+        NOTIFY: "Simulation reset"
+      }
+    }
+    
+    export_best_organism: {
+      PROCESS: {
+        IF: population.length === 0
+        THEN: {
+          NOTIFY_ERROR: "No organisms to export"
+          RETURN
+        }
+        
+        best: MAX(population, BY fitness)
+        
+        organism_code: `ORGANISM ${best.id} {
+  DNA {
+    TYPE: evolved_organism
+    GENERATION: ${best.generation}
+    FITNESS: ${best.fitness.toFixed(3)}
+    SEQUENCE: "${best.dna}"
+  }
+  
+  EVOLVE {
+    MUTATION_RATE: ${mutation_rate[0]}
+    SELECTION_PRESSURE: ${selection_pressure[0]}
+    ELITISM: ${elitism}
+  }
+}`
+        
+        DOWNLOAD: {
+          content: organism_code
+          filename: `best_organism_gen${current_generation}.dna`
+        }
+        
+        NOTIFY: "Best organism exported"
+      }
+    }
+  }
+
+  STRUCTURE {
+    CONTAINER: {
+      className: "space-y-6"
+      
+      CONTROL_PANEL_CARD: {
+        title: "Evolution Control"
+        description: "Configure genetic algorithm parameters"
+        
+        controls_grid: {
+          className: "grid grid-cols-1 md:grid-cols-2 gap-6"
+          
+          simulation_controls: {
+            buttons: {
+              className: "flex gap-2"
+              
+              actions: [
+                {
+                  onClick: toggle_simulation
+                  icon: running ? Pause : Play
+                  label: running ? "Pause" : "Start"
+                  variant: running ? "destructive" : "default"
+                },
+                {
+                  onClick: step_single_generation
+                  icon: SkipForward
+                  label: "Step"
+                  variant: "outline"
+                  disabled: running
+                },
+                {
+                  onClick: reset_simulation
+                  icon: ArrowsClockwise
+                  label: "Reset"
+                  variant: "outline"
+                }
+              ]
+            }
+            
+            initialize_button: {
+              onClick: initialize_population
+              label: "Initialize Population"
+              variant: "secondary"
+              fullWidth: true
+              disabled: running
+            }
+          }
+          
+          parameter_sliders: {
+            className: "space-y-4"
+            
+            sliders: [
+              {
+                label: `Population Size: ${population_size[0]}`
+                value: population_size
+                onChange: setPopulationSize
+                min: 10
+                max: 200
+                disabled: running
+              },
+              {
+                label: `Mutation Rate: ${(mutation_rate[0] * 100).toFixed(0)}%`
+                value: mutation_rate
+                onChange: setMutationRate
+                min: 0.01
+                max: 0.5
+                step: 0.01
+              },
+              {
+                label: `Selection Pressure: ${selection_pressure[0].toFixed(2)}`
+                value: selection_pressure
+                onChange: setSelectionPressure
+                min: 0.1
+                max: 1.0
+                step: 0.05
+              },
+              {
+                label: `Evolution Speed: ${speed[0].toFixed(1)}x`
+                value: speed
+                onChange: setSpeed
+                min: 0.1
+                max: 10
+                step: 0.1
+                disabled: !running
+              }
+            ]
+            
+            elitism_switch: {
+              label: "Elitism (preserve top 10%)"
+              checked: elitism
+              onChange: setElitism
+              disabled: running
+            }
+          }
+        }
+      }
+      
+      STATISTICS_CARD: {
+        title: "Generation Statistics"
+        
+        metrics_grid: {
+          className: "grid grid-cols-4 gap-4"
+          
+          stats: [
+            {
+              label: "Generation"
+              value: current_generation
+              icon: GitBranch
+            },
+            {
+              label: "Best Fitness"
+              value: FORMAT(best_fitness, 3)
+              icon: TrendUp
+              color: best_fitness > 0.8 ? "bio-green" : "accent"
+            },
+            {
+              label: "Avg Fitness"
+              value: FORMAT(average_fitness, 3)
+              icon: TrendUp
+            },
+            {
+              label: "Population"
+              value: population.length
+              icon: GitBranch
+            }
+          ]
+        }
+        
+        fitness_chart: {
+          className: "h-[250px] w-full mt-6"
+          
+          IF: generations.length > 0
+          THEN: {
+            RENDER: svg_line_chart WITH {
+              data: [
+                {
+                  name: "Best Fitness"
+                  points: generations.map(g => ({ x: g.number, y: g.fitness }))
+                  color: "bio-green"
+                },
+                {
+                  name: "Phi (Consciousness)"
+                  points: generations.map(g => ({ x: g.number, y: g.phi / 5 }))
+                  color: "neural-violet"
+                }
+              ]
+              x_axis: "Generation"
+              y_axis: "Fitness / Φ"
+            }
+          }
+          ELSE: {
+            RENDER: empty_state WITH "No evolution data yet - initialize and run simulation"
+          }
+        }
+      }
+      
+      POPULATION_VIEWER: {
+        title: "Current Population"
+        description: `Generation ${current_generation} - ${population.length} organisms`
+        
+        export_button: {
+          onClick: export_best_organism
+          label: "Export Best"
+          icon: TrendUp
+          variant: "outline"
+          size: "sm"
+          disabled: population.length === 0
+        }
+        
+        organism_grid: {
+          component: ScrollArea
+          className: "h-[400px]"
+          
+          grid: {
+            className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
+            
+            top_organisms: population
+              .sort((a, b) => b.fitness - a.fitness)
+              .slice(0, 20)
+            
+            FOREACH: org IN top_organisms
+            RENDER: {
+              organism_card: {
+                className: "p-3 rounded-lg border"
+                borderColor: org.fitness > 0.8 ? "accent" : "border"
+                
+                header: {
+                  id: org.id.slice(0, 8)
+                  generation: org.generation
+                }
+                
+                dna_sequence: {
+                  className: "font-mono text-xs mt-2 p-2 bg-muted rounded"
+                  value: org.dna
+                  highlighted: HIGHLIGHT_GC_BASES(org.dna)
+                }
+                
+                fitness_bar: {
+                  component: Progress
+                  value: org.fitness * 100
+                  className: "h-2 mt-2"
+                }
+                
+                fitness_label: {
+                  value: FORMAT(org.fitness, 3)
+                  className: "text-sm text-muted-foreground mt-1"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  ACTS {
+    SIMULATE_EVOLUTION: {
+      OPERATION: genetic_algorithm
+      CONTINUOUS: running
+      FREQUENCY: 1000ms / speed
+      ALGORITHM: darwinian_selection
+    }
+    
+    RENDER_POPULATION: {
+      OPERATION: reactive_ui
+      SORT: by_fitness_descending
+      LIMIT: top_20_organisms
+    }
+    
+    PERSIST_GENERATIONS: {
+      TRIGGER: generation_complete
+      STORE: generation_record
+      RETENTION: last_100
+    }
+  }
+
+  EVOLVE {
+    WHEN: convergence_detected(best_fitness > 0.95)
+    SUGGEST: increase_mutation_rate
+    DIVERSIFY: population
+    
+    WHEN: population_extinct(average_fitness < 0.1)
+    AUTO_INJECT: high_fitness_organisms
+    RESCUE: population
+    
+    WHEN: user_runs_many_simulations
+    LEARN: optimal_parameters
+    SUGGEST: recommended_settings
+    
+    WHEN: generations > 500
+    ENABLE: advanced_genetic_operators
+    ADD: [recombination, gene_duplication, horizontal_transfer]
+  }
+
+  EXPORT {
+    DEFAULT: EvolutionSimulator
+    TYPE: react_component
+  }
+}

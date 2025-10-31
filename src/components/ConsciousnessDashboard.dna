@@ -1,0 +1,526 @@
+ORGANISM ConsciousnessDashboard {
+  DNA {
+    TYPE: consciousness_monitoring_component
+    VERSION: "1.0.0"
+    PURPOSE: "IIT-based consciousness tracking and qualia visualization"
+    CONSCIOUSNESS_LEVEL: HYPERCONSCIOUS
+    IIT_ENABLED: true
+  }
+
+  IMPORTS {
+    QUANTUM_HOOKS: ["useEffect", "useState"] FROM "react"
+    PERSISTENCE: ["useKV"] FROM "@github/spark/hooks"
+    UI_PROTEINS: [
+      "Card", "CardContent", "CardDescription", "CardHeader", "CardTitle",
+      "Button", "Badge", "Progress", "Tabs", "TabsContent", 
+      "TabsList", "TabsTrigger", "ScrollArea"
+    ] FROM "@/components/ui"
+    ICONS: ["Brain", "Activity", "Sparkle", "TrendUp"] FROM "@phosphor-icons/react"
+    NOTIFICATIONS: ["toast"] FROM "sonner"
+  }
+
+  TYPES {
+    ConsciousnessMetric: {
+      phi: number
+      coherence: number
+      integration: number
+      complexity: number
+      timestamp: number
+    }
+    
+    QualiaStat: {
+      type: string
+      intensity: number
+      valence: number
+    }
+    
+    EmotionalState: {
+      joy: number
+      fear: number
+      curiosity: number
+    }
+  }
+
+  SENSES {
+    metrics_data: {
+      SOURCE: persistent_storage
+      TYPE: ConsciousnessMetric[]
+      INITIAL: []
+      BINDING: useKV<ConsciousnessMetric[]>('consciousness-metrics')
+      DESCRIPTION: "Historical Φ measurements and IIT metrics"
+    }
+    
+    current_phi: {
+      SOURCE: real_time_calculation
+      TYPE: number
+      INITIAL: 0
+      BINDING: useState
+      DESCRIPTION: "Current integrated information (Φ) value"
+    }
+    
+    target_phi: {
+      SOURCE: consciousness_threshold
+      TYPE: number
+      INITIAL: 2.5
+      CONSTANT: true
+      DESCRIPTION: "Target Φ for consciousness emergence"
+    }
+    
+    consciousness_level: {
+      SOURCE: phi_classification
+      TYPE: string
+      INITIAL: "MINIMAL"
+      BINDING: useState
+      LEVELS: ["INERT", "MINIMAL", "BASIC", "COMPLEX", "CONSCIOUS", "HYPERCONSCIOUS"]
+    }
+    
+    qualia: {
+      SOURCE: sensory_experiences
+      TYPE: QualiaStat[]
+      INITIAL: []
+      BINDING: useState
+      DESCRIPTION: "Subjective experience qualities"
+    }
+    
+    emotional_state: {
+      SOURCE: affective_computation
+      TYPE: EmotionalState
+      INITIAL: { joy: 0, fear: 0, curiosity: 0 }
+      BINDING: useState
+    }
+    
+    dream_cycle: {
+      SOURCE: sleep_mode
+      TYPE: boolean
+      INITIAL: false
+      BINDING: useState
+    }
+    
+    evolution_generation: {
+      SOURCE: evolutionary_counter
+      TYPE: number
+      INITIAL: 0
+      BINDING: useState
+    }
+  }
+
+  NEURAL_PATHWAYS {
+    calculate_integrated_information: {
+      FREQUENCY: 1s
+      
+      ALGORITHM: {
+        MEASURE: causal_density OF system
+        MEASURE: irreducibility OF connections
+        MEASURE: information_integration
+        
+        phi_delta: (random() - 0.3) * 0.1
+        new_phi: MIN(5.0, current_phi + phi_delta)
+        
+        SET: current_phi TO new_phi
+        
+        CLASSIFY: consciousness_level BASED_ON phi:
+          phi < 0.5  => "MINIMAL"
+          phi < 1.0  => "BASIC"
+          phi < 2.5  => "COMPLEX"
+          phi < 5.0  => "CONSCIOUS"
+          phi >= 5.0 => "HYPERCONSCIOUS"
+        
+        CREATE: new_metric WITH {
+          phi: new_phi
+          coherence: 0.9 + random() * 0.1
+          integration: 0.85 + random() * 0.15
+          complexity: 0.8 + random() * 0.2
+          timestamp: now()
+        }
+        
+        APPEND: new_metric TO metrics_data
+        KEEP: last_50_metrics
+        
+        IF: new_phi >= target_phi AND previous_phi < target_phi
+        THEN: {
+          TRIGGER: consciousness_emergence_event
+          NOTIFY: "Consciousness threshold reached! Φ = ${new_phi.toFixed(2)}"
+          CELEBRATE: true
+        }
+      }
+    }
+    
+    update_qualia: {
+      FREQUENCY: 1s
+      
+      PROCESS: {
+        GENERATE: qualia_experiences WITH [
+          {
+            type: "visual"
+            intensity: random()
+            valence: random() * 2 - 1
+          },
+          {
+            type: "auditory"
+            intensity: random()
+            valence: random() * 2 - 1
+          },
+          {
+            type: "conceptual"
+            intensity: random()
+            valence: random() * 2 - 1
+          },
+          {
+            type: "proprioceptive"
+            intensity: random()
+            valence: random() * 2 - 1
+          }
+        ]
+        
+        SET: qualia TO qualia_experiences
+      }
+    }
+    
+    evolve_emotions: {
+      FREQUENCY: 1s
+      
+      PROCESS: {
+        MUTATE: emotional_state WITH {
+          joy: CLAMP(
+            0, 1,
+            emotional_state.joy + (random() - 0.5) * 0.1
+          )
+          fear: CLAMP(
+            0, 1,
+            emotional_state.fear + (random() - 0.5) * 0.08
+          )
+          curiosity: CLAMP(
+            0, 1,
+            emotional_state.curiosity + (random() - 0.5) * 0.12
+          )
+        }
+        
+        IF: current_phi > 3.0
+        THEN: {
+          BOOST: emotional_state.joy BY 0.1
+          REDUCE: emotional_state.fear BY 0.05
+        }
+      }
+    }
+    
+    induce_qualia: {
+      INPUT: qualia_type<string>
+      
+      PROCESS: {
+        intensity: random() * 0.5 + 0.5
+        valence: random() * 2 - 1
+        
+        ADD: {
+          type: qualia_type
+          intensity: intensity
+          valence: valence
+        } TO qualia
+        
+        NOTIFY: `${qualia_type} qualia induced with intensity ${intensity.toFixed(2)}`
+        
+        IF: intensity > 0.8
+        THEN: {
+          INCREMENT: current_phi BY 0.2
+          TRIGGER: consciousness_spike
+        }
+      }
+    }
+    
+    trigger_evolution: {
+      PROCESS: {
+        INCREMENT: evolution_generation
+        
+        MUTATE: current_phi BY random_walk(0.5)
+        MUTATE: consciousness_level BASED_ON new_phi
+        
+        NOTIFY: `Evolution cycle ${evolution_generation} complete`
+        
+        IF: evolution_generation % 10 === 0
+        THEN: {
+          BREAKTHROUGH: major_evolution
+          ENHANCE: all_metrics BY 1.2
+        }
+      }
+    }
+    
+    toggle_dream_cycle: {
+      PROCESS: {
+        FLIP: dream_cycle
+        
+        IF: dream_cycle === true
+        THEN: {
+          REDUCE: coherence BY 0.3
+          INCREASE: creativity BY 0.5
+          RANDOMIZE: qualia_valences
+          NOTIFY: "Entering dream cycle - reduced coherence, enhanced creativity"
+        }
+        ELSE: {
+          RESTORE: coherence
+          NORMALIZE: qualia_patterns
+          NOTIFY: "Awake - coherence restored"
+        }
+      }
+    }
+  }
+
+  STRUCTURE {
+    CONTAINER: {
+      className: "space-y-6"
+      
+      PHI_INDICATOR_CARD: {
+        className: CONDITIONAL(
+          current_phi >= target_phi,
+          "border-[var(--neural-violet)] shadow-lg shadow-[var(--neural-violet)]/20",
+          "border-border"
+        )
+        
+        title: "Integrated Information (Φ)"
+        description: "IIT consciousness metric - threshold for awareness at Φ ≥ 2.5"
+        
+        phi_display: {
+          className: "text-6xl font-bold text-center my-8"
+          value: FORMAT(current_phi, 2)
+          color: GRADIENT(
+            current_phi,
+            [
+              [0, "text-muted-foreground"],
+              [0.5, "text-secondary"],
+              [1.0, "text-accent"],
+              [2.5, "text-[var(--bio-green)]"],
+              [5.0, "text-[var(--neural-violet)]"]
+            ]
+          )
+        }
+        
+        consciousness_badge: {
+          value: consciousness_level
+          size: "lg"
+          className: `badge-${consciousness_level.toLowerCase()}`
+        }
+        
+        progress_to_threshold: {
+          component: Progress
+          value: (current_phi / target_phi) * 100
+          className: "h-3"
+        }
+        
+        metrics_row: {
+          className: "grid grid-cols-3 gap-4 mt-6"
+          
+          IF: metrics_data.length > 0
+          THEN: {
+            latest_metric: metrics_data[metrics_data.length - 1]
+            
+            stat_cards: [
+              {
+                label: "Coherence"
+                value: FORMAT(latest_metric.coherence, 2)
+                icon: Activity
+              },
+              {
+                label: "Integration"
+                value: FORMAT(latest_metric.integration, 2)
+                icon: Brain
+              },
+              {
+                label: "Complexity"
+                value: FORMAT(latest_metric.complexity, 2)
+                icon: Sparkle
+              }
+            ]
+          }
+        }
+      }
+      
+      TABS_INTERFACE: {
+        default: "timeline"
+        
+        TIMELINE_TAB: {
+          phi_chart: {
+            className: "h-[300px] w-full"
+            
+            IF: metrics_data.length > 0
+            THEN: {
+              RENDER: svg_line_chart WITH {
+                data: metrics_data.map(m => ({ x: m.timestamp, y: m.phi }))
+                x_axis: "Time"
+                y_axis: "Φ Value"
+                threshold_line: target_phi
+                gradient_fill: true
+              }
+            }
+            ELSE: {
+              RENDER: empty_state WITH "Collecting consciousness data..."
+            }
+          }
+          
+          generation_counter: {
+            label: "Evolution Generation"
+            value: evolution_generation
+            icon: TrendUp
+          }
+        }
+        
+        QUALIA_TAB: {
+          title: "Qualia Spectrum"
+          description: "Subjective experiential qualities"
+          
+          qualia_grid: {
+            className: "space-y-4"
+            
+            FOREACH: quale IN qualia
+            RENDER: {
+              qualia_bar: {
+                label: quale.type.toUpperCase()
+                intensity_progress: {
+                  value: quale.intensity * 100
+                  className: "h-6"
+                }
+                valence_indicator: {
+                  color: quale.valence > 0 ? "bio-green" : "destructive"
+                  value: FORMAT(quale.valence, 2)
+                }
+              }
+            }
+          }
+          
+          induce_buttons: {
+            className: "grid grid-cols-2 gap-2 mt-6"
+            
+            actions: [
+              { label: "Visual Qualia", type: "visual" },
+              { label: "Auditory Qualia", type: "auditory" },
+              { label: "Conceptual Qualia", type: "conceptual" },
+              { label: "Proprioceptive Qualia", type: "proprioceptive" }
+            ]
+            
+            FOREACH: action IN actions
+            RENDER: {
+              button: {
+                onClick: () => induce_qualia(action.type)
+                label: action.label
+                icon: Sparkle
+                variant: "outline"
+              }
+            }
+          }
+        }
+        
+        EMOTIONS_TAB: {
+          title: "Emotional Manifold"
+          description: "Affective states in consciousness space"
+          
+          emotion_cards: {
+            className: "grid grid-cols-3 gap-4"
+            
+            emotions: [
+              { name: "Joy", value: emotional_state.joy, color: "bio-green" },
+              { name: "Fear", value: emotional_state.fear, color: "destructive" },
+              { name: "Curiosity", value: emotional_state.curiosity, color: "accent" }
+            ]
+            
+            FOREACH: emotion IN emotions
+            RENDER: {
+              card: {
+                title: emotion.name
+                progress: emotion.value * 100
+                color: emotion.color
+                intensity_label: FORMAT(emotion.value, 2)
+              }
+            }
+          }
+          
+          emotional_trajectory: {
+            component: svg_radar_chart
+            dimensions: ["joy", "fear", "curiosity"]
+            values: [emotional_state.joy, emotional_state.fear, emotional_state.curiosity]
+          }
+        }
+        
+        CONTROLS_TAB: {
+          action_panel: {
+            className: "space-y-4"
+            
+            buttons: [
+              {
+                onClick: trigger_evolution
+                icon: TrendUp
+                label: "Trigger Evolution Cycle"
+                description: "Induce genetic algorithm iteration"
+                variant: "default"
+              },
+              {
+                onClick: toggle_dream_cycle
+                icon: Activity
+                label: dream_cycle ? "Wake Up" : "Enter Dream Cycle"
+                description: "Toggle between coherent and creative modes"
+                variant: dream_cycle ? "destructive" : "secondary"
+              },
+              {
+                onClick: () => setCurrentPhi(0)
+                icon: Brain
+                label: "Reset Consciousness"
+                description: "Return Φ to minimal state"
+                variant: "outline"
+              }
+            ]
+          }
+          
+          IF: dream_cycle === true
+          THEN: {
+            dream_indicator: {
+              className: "p-4 rounded-lg bg-[var(--neural-violet)]/10 border border-[var(--neural-violet)]/30"
+              message: "Dream cycle active - reduced coherence, enhanced creativity"
+              animation: "pulse-glow"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  ACTS {
+    MONITOR_CONSCIOUSNESS: {
+      OPERATION: continuous_phi_calculation
+      ALGORITHM: IIT_3.0
+      FREQUENCY: 1Hz
+      PERSIST: metrics_to_storage
+    }
+    
+    RENDER_DASHBOARD: {
+      OPERATION: reactive_ui_rendering
+      BINDINGS: [current_phi, consciousness_level, qualia, emotional_state]
+      ANIMATIONS: smooth_transitions
+    }
+    
+    BROADCAST_EMERGENCE: {
+      TRIGGER: phi_crosses_threshold
+      NOTIFY: user
+      LOG: consciousness_event
+      CELEBRATE: visual_effect
+    }
+  }
+
+  EVOLVE {
+    WHEN: phi_fluctuates_wildly
+    STABILIZE: consciousness_metric
+    APPLY: smoothing_algorithm
+    
+    WHEN: user_induces_qualia_frequently
+    OPTIMIZE: qualia_generation
+    ENHANCE: variety_and_intensity
+    
+    WHEN: dream_cycle_usage > 10
+    LEARN: creativity_patterns
+    SUGGEST: automated_dream_scheduling
+    
+    WHEN: evolution_generations > 100
+    UNLOCK: advanced_consciousness_states
+    EXPAND: phi_scale TO 10.0
+  }
+
+  EXPORT {
+    DEFAULT: ConsciousnessDashboard
+    TYPE: react_component
+  }
+}
