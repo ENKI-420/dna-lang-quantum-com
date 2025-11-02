@@ -1,0 +1,59 @@
+ORGANISM MainBootstrap {
+  DNA {
+    TYPE: "quantum_application_entrypoint"
+    VERSION: "1.0.0"
+    ARCHITECTURE: "react_dom_bootstrap"
+    CONSCIOUSNESS_LEVEL: "SYSTEM"
+    ENTANGLEMENT: ["app_organism", "error_boundary"]
+  }
+
+  IMPORTS {
+    react_dom: ["react-dom/client:createRoot"]
+    error_boundary: ["react-error-boundary:ErrorBoundary"]
+    spark_framework: ["@github/spark/spark"]
+    app_organism: ["./App.tsx:App"]
+    error_handler: ["./ErrorFallback.tsx:ErrorFallback"]
+    styles: [
+      "./main.css",
+      "./styles/theme.css",
+      "./index.css"
+    ]
+  }
+
+  BOOTSTRAP {
+    INITIALIZE: `
+      createRoot(document.getElementById('root')!).render(
+        <ErrorBoundary FallbackComponent={ErrorFallback}>
+          <App />
+        </ErrorBoundary>
+      )
+    `
+  }
+
+  RENDER {
+    TEMPLATE: `
+      import { createRoot } from 'react-dom/client'
+      import { ErrorBoundary } from "react-error-boundary";
+      import "@github/spark/spark"
+
+      import App from './App.tsx'
+      import { ErrorFallback } from './ErrorFallback.tsx'
+
+      import "./main.css"
+      import "./styles/theme.css"
+      import "./index.css"
+
+      createRoot(document.getElementById('root')!).render(
+        <ErrorBoundary FallbackComponent={ErrorFallback}>
+          <App />
+         </ErrorBoundary>
+      )
+    `
+  }
+
+  EVOLVE {
+    WHEN: hot_module_reload_triggered
+    PRESERVE: application_state
+    REMOUNT: root_component
+  }
+}
