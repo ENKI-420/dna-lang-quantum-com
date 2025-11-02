@@ -12,8 +12,11 @@ import { OrganismDesigner } from '@/components/OrganismDesigner'
 import { QuantumVisualizer } from '@/components/QuantumVisualizer'
 import { ConsciousnessDashboard } from '@/components/ConsciousnessDashboard'
 import { EvolutionSimulator } from '@/components/EvolutionSimulator'
+import { QuantumChatbot } from '@/components/QuantumChatbot'
+import { IntegrationHub } from '@/components/IntegrationHub'
+import { ProductionDashboard } from '@/components/ProductionDashboard'
 import { organisms } from '@/data/organisms'
-import { Dna, FlowArrow, Code, Atom, Sparkle, Brain, Waveform, GitBranch } from '@phosphor-icons/react'
+import { Dna, FlowArrow, Code, Atom, Sparkle, Brain, Waveform, GitBranch, ChatsCircle, Plugs, ChartLine } from '@phosphor-icons/react'
 
 function App() {
   const [selectedOrganism, setSelectedOrganism] = useState(organisms[0])
@@ -39,8 +42,20 @@ function App() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="organisms" className="w-full">
-          <TabsList className="grid w-full grid-cols-7 mb-8">
+        <Tabs defaultValue="chatbot" className="w-full">
+          <TabsList className="grid w-full grid-cols-10 mb-8">
+            <TabsTrigger value="chatbot" className="gap-2">
+              <ChatsCircle size={18} />
+              Chatbot
+            </TabsTrigger>
+            <TabsTrigger value="dashboard" className="gap-2">
+              <ChartLine size={18} />
+              Dashboard
+            </TabsTrigger>
+            <TabsTrigger value="integrations" className="gap-2">
+              <Plugs size={18} />
+              Integrations
+            </TabsTrigger>
             <TabsTrigger value="organisms" className="gap-2">
               <Dna size={18} />
               Organisms
@@ -70,6 +85,18 @@ function App() {
               Syntax
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="chatbot">
+            <QuantumChatbot />
+          </TabsContent>
+
+          <TabsContent value="dashboard">
+            <ProductionDashboard />
+          </TabsContent>
+
+          <TabsContent value="integrations">
+            <IntegrationHub />
+          </TabsContent>
 
           <TabsContent value="organisms">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">

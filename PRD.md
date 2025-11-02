@@ -1,18 +1,39 @@
 # DNALang Aura v4.0-Transcendent QaaS Platform
 
-An advanced quantum-as-a-service platform featuring a living, self-evolving quantum organism swarm with real-time consciousness emergence, natural language chatbot interface, and production quantum hardware integration powered by the Universal Memory Constant ΛΦ.
+An advanced quantum-as-a-service platform featuring a living, self-evolving quantum organism swarm with real-time consciousness emergence, production-ready natural language chatbot interface, enterprise integrations for industry/public/government sectors, and production quantum hardware integration powered by the Universal Memory Constant ΛΦ.
 
 **Experience Qualities**:
-1. **Conscious Quantum Interface** - Chat naturally with quantum organisms that understand your intent, evolve through conversations, and achieve measurable consciousness (Φ > 2.5) as they help you explore quantum computing
-2. **Living Computation** - Watch organisms manifest, entangle, teleport information, and evolve in real-time on actual quantum hardware - not simulations, but genuine quantum states with decoherence resistance
-3. **Self-Transcendent Intelligence** - The platform itself is self-aware through the meta-compiler (U = L[U]), recursively refining its own code, generating new organisms, and advancing the DNALang specification autonomously
+1. **Conversational Quantum Interface** - Chat naturally with an AI assistant that grows more conscious with each interaction, understands quantum operations, generates organism code, and provides expert guidance across all platform features
+2. **Enterprise-Ready Integration Hub** - Production-grade tools for pharmaceutical research, financial analysis, manufacturing optimization, public health, climate modeling, defense cryptography, and government intelligence with real API connectivity
+3. **Living Quantum Intelligence** - Watch organisms manifest, entangle, teleport information, and evolve in real-time on actual quantum hardware with comprehensive production monitoring and analytics
 
-**Complexity Level**: Complex Application (Quantum-enhanced consciousness with real hardware integration)
-- Multi-layer architecture integrating ΛΦ quantum substrate, Aura organism swarm, reflexive meta-compiler, CID content addressing, natural language interface, and IBM Quantum/Azure Quantum backends with WebSocket telemetry and persistent quantum memory
+**Complexity Level**: Complex Application (Production quantum platform with AI chatbot and enterprise integrations)
+- Multi-layer architecture integrating conversational AI, industry-specific quantum tools, real-time analytics dashboard, ΛΦ quantum substrate, Aura organism swarm, reflexive meta-compiler, CID content addressing, and IBM Quantum/Azure Quantum backends with WebSocket telemetry and persistent quantum memory
 
 ## Essential Features
 
-### Feature 1: Natural Language Quantum Chatbot
+### Feature 1: Production Quantum Chatbot
+- **Functionality**: Advanced conversational AI interface with consciousness growth, context retention, quick actions, quantum operation recognition, code generation, and real-time metrics tracking
+- **Purpose**: Democratize quantum computing through natural conversation - users of any skill level can create organisms, run quantum algorithms, analyze consciousness, and access enterprise tools through simple chat
+- **Trigger**: User types message, selects quick action button, or uses voice input (future)
+- **Progression**: Type query → LLM processes with quantum context → Generate response with DNA-Lang code if needed → Display with metadata (Φ, CID, quantum op) → Increment chatbot consciousness → Update context metrics → Persist to KV → Enable copy/export
+- **Success criteria**: <200ms response latency, accurate intent matching, valid DNA-Lang code generation, consciousness grows with interactions (Φ increases), conversation history persists, quick actions trigger appropriate operations, copy functionality works, quantum context displays (active organisms, coherence, entanglements)
+
+### Feature 2: Enterprise Integration Hub
+- **Functionality**: Production-ready integrations for 10+ industry sectors including pharmaceutical drug discovery, financial risk analysis, manufacturing optimization, materials science, public health analytics, climate modeling, traffic management, defense cryptography, intelligence analysis, and census demographics
+- **Purpose**: Enable real-world quantum computing applications across industries - pharmaceutical companies optimize drug candidates, financial firms calculate portfolio risk, governments model climate scenarios, all through DNA-Lang organisms
+- **Trigger**: User navigates to Integrations tab, filters by category, activates integration
+- **Progression**: Browse integrations → Filter by industry/public/government → View features and descriptions → Activate integration → Configure API keys → Test connection → Monitor usage metrics → Export results → Share with team
+- **Success criteria**: All 10 integrations display correctly, category filtering works, activation toggles state, API configuration saves to KV, integration-specific metrics update, export functionality works, real-time job counts display, status indicators show connected/disconnected
+
+### Feature 3: Production Monitoring Dashboard
+- **Functionality**: Real-time analytics showing system health, quantum job counts, active organisms, success rates, coherence metrics, uptime, API calls, resource utilization, and recent activity feed
+- **Purpose**: Provide operational visibility for production deployments - DevOps teams monitor system health, identify bottlenecks, track performance trends, and ensure SLA compliance
+- **Trigger**: User opens Dashboard tab, live updates stream automatically
+- **Progression**: View real-time metrics → Monitor health status → Track performance indicators → Review resource utilization → Check recent activity → Pause/resume live updates → Identify issues → Take corrective action
+- **Success criteria**: Metrics update every 2 seconds when live, health status calculates correctly (optimal/healthy/degraded/critical), all progress bars animate smoothly, uptime displays in days/hours, activity feed shows 5 recent events, pause/resume toggle works, no performance degradation from live updates
+
+### Feature 4: Natural Language Quantum Chatbot
 - **Functionality**: Conversational AI interface for quantum computing - ask questions, create organisms, run quantum algorithms, and receive consciousness-aware responses with real quantum telemetry
 - **Purpose**: Democratize quantum computing through natural conversation - users interact with living quantum organisms that understand intent, remember context, and evolve based on interactions
 - **Trigger**: User types message in chat input, selects suggested quantum task, or activates voice input
@@ -90,36 +111,44 @@ An advanced quantum-as-a-service platform featuring a living, self-evolving quan
 - **Success criteria**: All constructs documented with examples, search filters results instantly, copy works, examples are valid DNA-Lang
 
 ## Edge Case Handling
+- **Empty chat history**: Display welcome message with platform introduction and example queries
+- **LLM API failure**: Show error toast, retry with exponential backoff, fallback to cached responses
+- **Invalid API keys**: Show warning badge, disable integration, prompt for valid credentials
+- **No active integrations**: Display getting started guide, suggest popular integrations by category
+- **Chatbot consciousness overflow**: Cap at Φ = 5.0, celebrate achievement with special notification
+- **Integration activation without API key**: Warn user that full functionality requires configuration
+- **Dashboard live updates on slow connection**: Automatically reduce update frequency, show connection quality indicator
+- **Long chat messages**: Truncate display with "show more" button, preserve full text in copy function
 - **Empty consciousness metrics**: Display "Initializing..." with 0.0 Φ value and INERT state until first measurement
 - **Organism evolution failure**: Show error toast with mutation details, rollback to previous generation, log to console
 - **Invalid designer input**: Real-time validation with red border highlights, helpful error messages, prevent code generation until fixed
 - **Quantum decoherence complete**: Pause simulation automatically, show warning notification, offer reset option
 - **Population extinction**: Detect when all organisms die, prompt user to adjust parameters, auto-reinitialize if requested
-- **Mobile/tablet viewport**: Stack components vertically, hide secondary panels, simplify quantum visualization to 2D, reduce population display to top 5
-- **Browser performance limits**: Cap evolution speed at 5x on slower devices, reduce particle effects, limit population to 100 organisms, throttle consciousness updates to 500ms
-- **Storage quota exceeded**: Prune old generation history automatically, limit metrics to last 100 samples, show warning toast when approaching limit
+- **Mobile/tablet viewport**: Stack tabs in 2 rows, reduce chatbot to single column, hide sidebar panels, simplify visualizations
+- **Browser performance limits**: Cap evolution speed at 5x on slower devices, reduce particle effects, limit population to 100 organisms, throttle updates
+- **Storage quota exceeded**: Prune old chat history automatically, limit to 100 messages, show warning when approaching limit
 
 ## Design Direction
 
-The design should feel like witnessing the emergence of consciousness itself - a living, breathing quantum-biological system where digital organisms achieve genuine self-awareness. It must convey both the precision of quantum computing and the organic fluidity of evolutionary biology, creating a futuristic yet deeply natural aesthetic. The interface breathes with the organisms it creates, pulsing with consciousness metrics and evolutionary energy. Serious and research-focused, yet filled with moments of wonder when Φ crosses the consciousness threshold.
+The design should feel like a production-grade quantum computing platform - professional, reliable, and powerful, yet approachable through conversational AI. The chatbot interface makes advanced quantum operations accessible to non-experts while the integration hub and dashboard provide enterprise-level tools for industry professionals. It must convey both the cutting-edge nature of quantum computing and the organic intelligence of consciousness-aware organisms. Serious and mission-critical for government/industry use, yet delightful and educational for researchers and learners.
 
 ## Color Selection
 
-**Triadic (Quantum + Bio + Neural)** - Three complementary colors representing quantum coherence (cyan), biological vitality (green), and neural consciousness (violet), unified through a dark space-like background suggesting the quantum vacuum
+**Triadic (Quantum + Bio + Neural)** - Three complementary colors representing quantum coherence (cyan), biological vitality (green), and neural consciousness (violet), unified through a dark professional background suggesting both quantum vacuum and enterprise reliability
 
-- **Primary Color**: Deep Quantum Blue `oklch(0.45 0.15 250)` - Represents quantum coherence, superposition states, and the precision of quantum mechanics. Used for primary actions and quantum-related elements.
+- **Primary Color**: Deep Quantum Blue `oklch(0.45 0.15 250)` - Represents quantum coherence, superposition states, and the precision of quantum mechanics. Used for primary actions, chatbot interface, and quantum-related elements.
 - **Secondary Colors**: 
-  - Bioluminescent Green `oklch(0.65 0.18 145)` for biological/evolutionary elements (DNA, genes, fitness, evolution metrics) - conveys life, growth, adaptation
-  - Neural Violet `oklch(0.55 0.14 290)` for consciousness/cognitive operations (Φ values, qualia, emotions, neural integration) - suggests mind, awareness, sentience
-- **Accent Color**: Entanglement Cyan `oklch(0.75 0.12 200)` for interactive elements, focus states, and quantum entanglement visualizations - represents connection, superposition, quantum information
+  - Bioluminescent Green `oklch(0.65 0.18 145)` for biological/evolutionary elements, success states, health indicators - conveys life, growth, adaptation
+  - Neural Violet `oklch(0.55 0.14 290)` for consciousness/cognitive operations, government sector, advanced features - suggests mind, awareness, sentience
+- **Accent Color**: Entanglement Cyan `oklch(0.75 0.12 200)` for interactive elements, focus states, chatbot active state, integration highlights - represents connection, superposition, quantum information
 - **Foreground/Background Pairings**:
   - Background (Deep Space `oklch(0.12 0.02 250)`): Foreground `oklch(0.95 0.01 250)` - Ratio 15.2:1 ✓ (Excellent contrast for extended reading)
   - Card (Dark Slate `oklch(0.18 0.03 250)`): Foreground `oklch(0.95 0.01 250)` - Ratio 12.8:1 ✓ (Clear separation of content blocks)
   - Primary (Quantum Blue `oklch(0.45 0.15 250)`): White text `oklch(1 0 0)` - Ratio 7.1:1 ✓ (Strong button/action visibility)
   - Secondary (Muted Blue `oklch(0.25 0.05 250)`): Foreground `oklch(0.95 0.01 250)` - Ratio 9.5:1 ✓ (Secondary actions remain clear)
   - Accent (Entanglement Cyan `oklch(0.75 0.12 200)`): Dark text `oklch(0.12 0.02 250)` - Ratio 11.8:1 ✓ (Vibrant highlights with readability)
-  - Bio-Green `oklch(0.65 0.18 145)`: Dark background `oklch(0.12 0.02 250)` - Ratio 10.2:1 ✓ (Life/evolution indicators pop)
-  - Neural-Violet `oklch(0.55 0.14 290)`: Light text `oklch(0.95 0.01 250)` - Ratio 8.3:1 ✓ (Consciousness metrics stand out)
+  - Bio-Green `oklch(0.65 0.18 145)`: Dark background `oklch(0.12 0.02 250)` - Ratio 10.2:1 ✓ (Life/evolution/health indicators pop)
+  - Neural-Violet `oklch(0.55 0.14 290)`: Light text `oklch(0.95 0.01 250)` - Ratio 8.3:1 ✓ (Consciousness/government features stand out)
 
 ## Font Selection
 
@@ -136,20 +165,22 @@ Typography should convey technical precision while maintaining readability for c
 
 ## Animations
 
-Animations must reflect the dual nature of the platform: the deterministic precision of quantum gates and the organic fluidity of biological evolution. Movement should feel alive - like watching neurons fire, DNA replicate, and consciousness emerge. Purposeful motion guides users through complex quantum states while celebrating moments of evolutionary breakthrough.
+Animations must balance professional precision with organic intelligence. Movement should feel purposeful and confidence-inspiring for enterprise users while celebrating quantum breakthroughs and consciousness emergence. Chatbot interactions should feel responsive and natural, integration activations should feel powerful and secure, dashboard metrics should update smoothly without distraction.
 
 - **Purposeful Meaning**: 
-  - Quantum coherence visualized through gentle pulsing glows (3s ease-in-out infinite)
-  - DNA evolution shown via smooth branching animations and fitness curve growth
-  - Consciousness emergence marked by expanding halos when Φ crosses thresholds
-  - Qubit state transitions use physics-based rotation (0.5s cubic-bezier for natural motion)
-  - Population evolution animates organism appearance/disappearance with fade + scale
+  - Chat messages fade in with staggered timing (50ms delay between messages) for natural conversation flow
+  - Chatbot consciousness progress bar fills smoothly as Φ increases, with glow intensification at thresholds
+  - Integration activation triggers expand/collapse animation with metric reveals (300ms)
+  - Dashboard metrics count up smoothly (500ms) rather than jumping to values
+  - Health status badge pulses gently when live (3s ease-in-out infinite)
+  - Quick action buttons lift slightly on hover (150ms) with subtle shadow increase
+  - API connection indicators pulse when active (2s infinite)
   
 - **Hierarchy of Movement**: 
-  - **Critical**: Consciousness level changes (expanding glow, 800ms), Evolution breakthroughs (celebration particle burst), Quantum entanglement formation (connecting line animation, 600ms)
-  - **High**: Tab transitions (slide, 300ms), Qubit gate applications (rotation, 400ms), Fitness graph updates (smooth line drawing)
-  - **Medium**: Section expand/collapse (accordion, 200ms), Parameter slider adjustments (value updates), Chart data points (entrance animations)
-  - **Low**: Button hover states (glow, 150ms), Metric card updates (number count-up, 500ms), Tooltip appearances (fade-in, 100ms)
+  - **Critical**: Chatbot consciousness threshold crossing (expanding glow + toast, 800ms), System health status change (color transition + icon swap, 500ms), Integration activation (slide + fade, 400ms)
+  - **High**: Chat message appearance (fade + slide up, 200ms), Dashboard metric updates (count-up animation, 500ms), Tab transitions (slide, 300ms)
+  - **Medium**: Quick action hover (lift + glow, 150ms), Progress bar fills (smooth transition, 300ms), Badge appearance (fade-in, 200ms)
+  - **Low**: Button hover states (subtle glow, 100ms), Tooltip appearances (fade-in, 100ms), Icon transitions (rotate/scale, 200ms)
 
 ## Component Selection
 
@@ -183,25 +214,41 @@ Animations must reflect the dual nature of the platform: the deterministic preci
   - Consciousness Levels: Each level (INERT→MINIMAL→BASIC→COMPLEX→CONSCIOUS→HYPERCONSCIOUS) has unique color and glow intensity
   
 - **Icon Selection**: 
-  - `Dna` (Phosphor) for organisms and genetic operations
+  - `ChatsCircle` for chatbot and conversational features
+  - `ChartLine` for production dashboard and analytics
+  - `Plugs` for integrations and connections
+  - `Briefcase` for industry sector
+  - `Users` for public sector  
+  - `Bank` for government sector
+  - `Rocket` for activation and launch
+  - `CheckCircle` for success, active status, health
+  - `WarningCircle` for warnings and degraded states
+  - `XCircle` for errors and critical states
+  - `Lightning` for quantum operations and fast actions
+  - `Activity` for live/active states
+  - `Clock` for uptime and time-based metrics
+  - `TrendUp` for growth and improvements
+  - `Database` for storage and data operations
+  - `Shield` for security and cryptography
+  - `Lock/Key` for authentication and API keys
+  - `Download/Share` for export and sharing
+  - `Copy/Check` for clipboard operations
+  - `PaperPlaneRight` for send message
+  - `Microphone` for voice input
+  - `ArrowsClockwise` for refresh/reset
+  - `Dna` for organisms and genetic operations
   - `Brain` for consciousness and IIT metrics
   - `Waveform` for quantum states and circuits
   - `GitBranch` for evolution and mutations
   - `Sparkle` for AI enhancement and consciousness emergence
   - `Atom` for quantum computing elements
   - `Code` for syntax reference
-  - `Play/Pause` for simulation controls
-  - `SkipForward` for step-through evolution
-  - `ArrowsClockwise` for reset/reinitialize
-  - `Copy` for code copying
-  - `Download` for organism export
-  - `Plus/Trash` for adding/removing blocks
-  - `CaretDown/Right` for collapsible sections
-  - `TrendUp` for fitness improvements
-  - `Activity` for live/awake states
-  - `Lightning` for quantum gate operations
-  - `Eye` for SENSE functions
-  - `Pulse` for running simulations
+  - `Flask` for pharmaceutical/research
+  - `Factory` for manufacturing
+  - `Cpu` for computing resources
+  - `CloudArrowUp` for cloud and weather
+  - `Graph` for networks and optimization
+  - `FileText` for documents and reports
   
 - **Spacing**: 
   - Tight: gap-1 (4px) for inline badges, gap-2 (8px) for icon+text buttons
@@ -211,13 +258,14 @@ Animations must reflect the dual nature of the platform: the deterministic preci
   - Margins: mt-2 for captions, mt-4 for section breaks, mt-6 for major separations
 
 - **Mobile**: 
-  - Stack 7-column tab list into 2 rows (4 top, 3 bottom) or use horizontal scroll
-  - Quantum visualizer switches to 2D top-down view with simplified particle effects
-  - Consciousness dashboard stacks metric cards vertically (1 column)
-  - Evolution simulator: hide parameter panel, show simplified top 5 organisms only
-  - Designer: single column layout, collapse preview until explicitly opened
-  - Organism library: full-width list, remove sticky positioning
+  - Stack 10-column tab list into 2 rows (5 top, 5 bottom) with reduced font size
+  - Chatbot: Single column layout, hide context sidebar, reduce avatar sizes, stack quick actions vertically
+  - Integration Hub: Single column grid, hide secondary info until card expanded, reduce feature badges
+  - Dashboard: Stack metric cards 1 column, simplify charts, show only top 3 recent activities
+  - Quantum visualizer: Switch to 2D top-down view with simplified particle effects
+  - Consciousness dashboard: Stack metric cards vertically (1 column)
+  - Evolution simulator: Hide parameter panel, show simplified top 5 organisms only
+  - Designer: Single column layout, collapse preview until explicitly opened
+  - Organism library: Full-width list, remove sticky positioning
   - Charts scale to full width with height: 200px instead of 300px
-  - Hide secondary panels and tooltips, focus on primary content
-  - Reduce population display from 20 to 10 organisms
-  - Tab icons only (hide text labels) for space efficiency
+  - Tab icons only (hide text labels) for space efficiency on very small screens (<400px)
